@@ -1,0 +1,61 @@
+package components
+
+import "story-board/internal/ui"
+
+type ButtonVariant string
+
+const (
+	ButtonDefault     ButtonVariant = ""
+	ButtonSecondary   ButtonVariant = "secondary"
+	ButtonDestructive ButtonVariant = "destructive"
+	ButtonOutline     ButtonVariant = "outline"
+	ButtonGhost       ButtonVariant = "ghost"
+	ButtonLink        ButtonVariant = "link"
+)
+
+type ButtonSize string
+
+const (
+	SizeDefault ButtonSize = ""
+	SizeSm      ButtonSize = "sm"
+	SizeLg      ButtonSize = "lg"
+	SizeIcon    ButtonSize = "icon"
+)
+
+type ButtonProps struct {
+	Variant  ButtonVariant
+	Size     ButtonSize
+	Type     string // defaults to "button"
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+func buttonClass(p ButtonProps) string {
+	c := []string{"btn"}
+	if p.Variant != "" {
+		c = append(c, "btn--"+string(p.Variant))
+	}
+	if p.Size != "" {
+		c = append(c, "btn--"+string(p.Size))
+	}
+	return ui.Cn(append(c, p.Class)...)
+}
+
+func buttonType(p ButtonProps) string {
+	if p.Type == "" {
+		return "button"
+	}
+	return p.Type
+}
+
+templ Button(p ButtonProps) {
+	<button
+		type={ buttonType(p) }
+		class={ buttonClass(p) }
+		disabled?={ p.Disabled }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</button>
+}

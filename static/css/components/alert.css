@@ -1,0 +1,38 @@
+.alert {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem 1rem;
+  display: grid;
+  gap: 0.25rem;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.alert__title {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.alert__description {
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+
+.alert--destructive {
+  border-color: color-mix(in oklab, var(--destructive), transparent 60%);
+  color: var(--destructive);
+}
+
+.alert--destructive .alert__description {
+  color: color-mix(in oklab, var(--destructive), var(--foreground) 25%);
+}
+
+.alert--success {
+  border-color: color-mix(in oklab, var(--success), transparent 60%);
+  color: var(--success);
+}
+
+.alert--success .alert__description {
+  color: color-mix(in oklab, var(--success), var(--foreground) 25%);
+}

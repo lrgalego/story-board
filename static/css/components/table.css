@@ -1,0 +1,60 @@
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  caption-side: bottom;
+}
+
+.table__caption {
+  margin-top: 1rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.table__row {
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.1s ease;
+}
+
+.table__body .table__row:hover {
+  background: color-mix(in oklab, var(--muted), transparent 50%);
+}
+
+.table__head {
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.table__cell {
+  padding: 0.6rem 0.75rem;
+  vertical-align: middle;
+}
+
+.table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-sm);
+}
+
+.table__sort:hover,
+.table__sort--active {
+  color: var(--foreground);
+}
+
+.table__sort-indicator {
+  font-size: 0.75em;
+}

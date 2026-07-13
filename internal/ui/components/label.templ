@@ -1,0 +1,21 @@
+package components
+
+import "story-board/internal/ui"
+
+type LabelProps struct {
+	For   string
+	Class string
+	Attrs templ.Attributes
+}
+
+templ Label(p LabelProps) {
+	<label
+		class={ ui.Cn("label", p.Class) }
+		if p.For != "" {
+			for={ p.For }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</label>
+}

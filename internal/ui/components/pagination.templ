@@ -1,0 +1,88 @@
+package components
+
+import (
+	"fmt"
+
+	"story-board/internal/ui"
+)
+
+// PaginationProps renders windowed page links. Page state is server-side:
+// each link is an hx-get carrying ?page=n (plus preserved params in Extra).
+type PaginationProps struct {
+	Page       int
+	TotalPages int
+	URL        string // endpoint, e.g. /demos/table
+	Extra      string // preserved query params, e.g. "&sort=name&dir=asc"
+	Target     string // htmx target, e.g. #table-demo
+	PushURL    bool
+	Class      string
+	Attrs      templ.Attributes
+}
+
+func pageHref(p PaginationProps, page int) string {
+	return fmt.Sprintf("%s?page=%d%s", p.URL, page, p.Extra)
+}
+
+// pageWindow returns page numbers with -1 as an ellipsis marker.
+func pageWindow(p PaginationProps) []int {
+	if p.TotalPages <= 7 {
+		out := make([]int, 0, p.TotalPages)
+		for i := 1; i <= p.TotalPages; i++ {
+			out = append(out, i)
+		}
+		return out
+	}
+	var out []int
+	out = append(out, 1)
+	lo, hi := p.Page-1, p.Page+1
+	if lo < 2 {
+		lo, hi = 2, 4
+	}
+	if hi > p.TotalPages-1 {
+		lo, hi = p.TotalPages-3, p.TotalPages-1
+	}
+	if lo > 2 {
+		out = append(out, -1)
+	}
+	for i := lo; i <= hi; i++ {
+		out = append(out, i)
+	}
+	if hi < p.TotalPages-1 {
+		out = append(out, -1)
+	}
+	return append(out, p.TotalPages)
+}
+
+templ Pagination(p PaginationProps) {
+	<nav class={ ui.Cn("pagination", p.Class) } aria-label="Pagination" { p.Attrs... }>
+		@paginationLink(p, p.Page-1, "‹ Prev", p.Page <= 1, false)
+		for _, n := range pageWindow(p) {
+			if n == -1 {
+				<span class="pagination__ellipsis" aria-hidden="true">…</span>
+			} else {
+				@paginationLink(p, n, fmt.Sprint(n), false, n == p.Page)
+			}
+		}
+		@paginationLink(p, p.Page+1, "Next ›", p.Page >= p.TotalPages, false)
+	</nav>
+}
+
+templ paginationLink(p PaginationProps, page int, label string, disabled, current bool) {
+	if disabled {
+		<span class="pagination__link pagination__link--disabled">{ label }</span>
+	} else {
+		<a
+			href={ templ.SafeURL(pageHref(p, page)) }
+			class={ "pagination__link", templ.KV("pagination__link--current", current) }
+			if current {
+				aria-current="page"
+			}
+			hx-get={ pageHref(p, page) }
+			hx-target={ p.Target }
+			hx-swap="outerHTML"
+			if p.PushURL {
+				hx-push-url="true"
+			}
+		>{ label }</a>
+	}
+}

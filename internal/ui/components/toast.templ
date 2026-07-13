@@ -1,0 +1,84 @@
+package components
+
+import (
+	"fmt"
+
+	"story-board/internal/ui"
+)
+
+type ToastVariant string
+
+const (
+	ToastDefault     ToastVariant = ""
+	ToastSuccess     ToastVariant = "success"
+	ToastDestructive ToastVariant = "destructive"
+)
+
+// ToastProps: with OOB set, any handler can append a Toast to its response
+// and htmx inserts it at the top of #toast-region regardless of what the
+// main swap targets. The toast dismisses itself after DurationSec via an
+// hx-get that returns an empty body.
+type ToastProps struct {
+	Variant     ToastVariant
+	Title       string
+	Description string
+	DurationSec int // defaults to 5
+	OOB         bool
+	Class       string
+}
+
+func toastClass(p ToastProps) string {
+	c := []string{"toast"}
+	if p.Variant != "" {
+		c = append(c, "toast--"+string(p.Variant))
+	}
+	return ui.Cn(append(c, p.Class)...)
+}
+
+func toastDismissTrigger(p ToastProps) string {
+	d := p.DurationSec
+	if d <= 0 {
+		d = 5
+	}
+	return fmt.Sprintf("load delay:%ds", d)
+}
+
+templ Toast(p ToastProps) {
+	// With OOB, htmx inserts the *children* of the element carrying
+	// hx-swap-oob (for insertion strategies), so the attribute lives on a
+	// throwaway wrapper and the toast itself arrives intact.
+	if p.OOB {
+		<div hx-swap-oob="afterbegin:#toast-region">
+			@toastBody(p)
+		</div>
+	} else {
+		@toastBody(p)
+	}
+}
+
+templ toastBody(p ToastProps) {
+	<div
+		class={ toastClass(p) }
+		role="status"
+		hx-get="/toasts/dismiss"
+		hx-trigger={ toastDismissTrigger(p) }
+		hx-swap="outerHTML swap:0.25s"
+	>
+		<div class="toast__body">
+			if p.Title != "" {
+				<div class="toast__title">{ p.Title }</div>
+			}
+			if p.Description != "" {
+				<div class="toast__description">{ p.Description }</div>
+			}
+		</div>
+		<button
+			type="button"
+			class="toast__close"
+			aria-label="Dismiss"
+			hx-get="/toasts/dismiss"
+			hx-target="closest .toast"
+			hx-swap="outerHTML swap:0.25s"
+		>✕</button>
+	</div>
+}

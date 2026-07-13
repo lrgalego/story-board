@@ -1,0 +1,93 @@
+package components
+
+import "story-board/internal/ui"
+
+templ Table(attrs templ.Attributes) {
+	<div class="table-wrap">
+		<table class="table" { attrs... }>
+			{ children... }
+		</table>
+	</div>
+}
+
+templ TableCaption() {
+	<caption class="table__caption">{ children... }</caption>
+}
+
+templ TableHeader() {
+	<thead class="table__header">
+		{ children... }
+	</thead>
+}
+
+templ TableBody() {
+	<tbody class="table__body">
+		{ children... }
+	</tbody>
+}
+
+templ TableRow(attrs templ.Attributes) {
+	<tr class="table__row" { attrs... }>
+		{ children... }
+	</tr>
+}
+
+templ TableHead(attrs templ.Attributes) {
+	<th class="table__head" { attrs... }>
+		{ children... }
+	</th>
+}
+
+templ TableCell(attrs templ.Attributes) {
+	<td class="table__cell" { attrs... }>
+		{ children... }
+	</td>
+}
+
+// SortableHead renders a column header as an htmx sort link. The handler
+// owns the state: it receives sort/dir and re-renders the whole table.
+type SortableHeadProps struct {
+	Label   string
+	Column  string
+	Sort    string // currently sorted column
+	Dir     string // "asc" | "desc"
+	URL     string // endpoint that renders the table, e.g. /demos/table
+	Target  string // htmx target, e.g. #table-demo
+	Extra   string // extra query params to preserve, e.g. "&page=1"
+}
+
+func sortHref(p SortableHeadProps) string {
+	dir := "asc"
+	if p.Sort == p.Column && p.Dir == "asc" {
+		dir = "desc"
+	}
+	return p.URL + "?sort=" + p.Column + "&dir=" + dir + p.Extra
+}
+
+func sortIndicator(p SortableHeadProps) string {
+	if p.Sort != p.Column {
+		return "↕"
+	}
+	if p.Dir == "desc" {
+		return "↓"
+	}
+	return "↑"
+}
+
+templ SortableHead(p SortableHeadProps) {
+	<th class="table__head">
+		<a
+			href={ templ.SafeURL(sortHref(p)) }
+			class={ "table__sort", templ.KV("table__sort--active", p.Sort == p.Column) }
+			hx-get={ sortHref(p) }
+			hx-target={ p.Target }
+			hx-swap="outerHTML"
+			hx-push-url="true"
+		>
+			{ p.Label }
+			<span class="table__sort-indicator" aria-hidden="true">{ sortIndicator(p) }</span>
+		</a>
+	</th>
+}
+
+var _ = ui.Cn // keep import if unused by future edits

@@ -1,0 +1,47 @@
+package demos
+
+// Shared chrome for demo pages: a titled page with example sections.
+
+templ Page(title, description string) {
+	<article class="demo">
+		<header class="demo__header">
+			<h1>{ title }</h1>
+			if description != "" {
+				<p class="demo__description">{ description }</p>
+			}
+		</header>
+		{ children... }
+	</article>
+}
+
+// Section is one titled example block with a bordered preview area.
+templ Section(title, description string) {
+	<section class="demo__section">
+		<h2 class="demo__section-title">{ title }</h2>
+		if description != "" {
+			<p class="demo__section-description">{ description }</p>
+		}
+		<div class="demo__preview">
+			{ children... }
+		</div>
+	</section>
+}
+
+templ Index() {
+	@Page("story-board", "A server-rendered component library built with Go, templ, htmx and vanilla CSS.") {
+		@Section("Getting started", "Pick a component from the sidebar. Every demo is rendered server-side; interactions round-trip through htmx and re-render only the fragments that changed — often via out-of-band swaps.") {
+			<ul class="demo__list">
+				<li>State lives on the server: active tabs, open accordions, sort order, form errors.</li>
+				<li>Out-of-band swaps update toasts, form fields and the sidebar without touching the rest of the page.</li>
+				<li>Light and dark theme is a server-set cookie — no flash, no client JS.</li>
+				<li>Styling is plain CSS: one base file with design tokens, one file per component, no build step.</li>
+			</ul>
+		}
+	}
+}
+
+templ NotFound() {
+	@Page("Not found", "There is no component at this address.") {
+		<a href="/" class="btn btn--outline">Back to index</a>
+	}
+}

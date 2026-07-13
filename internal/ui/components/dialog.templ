@@ -1,0 +1,65 @@
+package components
+
+import "story-board/internal/ui"
+
+// Dialog renders into the #modal-root slot (see layout.ModalRoot). Opening
+// is any hx-get targeting #modal-root; closing swaps the slot back to
+// empty via GET /modal/close. Esc and overlay-click also close.
+type DialogProps struct {
+	Title       string
+	Description string
+	Class       string
+	Attrs       templ.Attributes
+}
+
+templ Dialog(p DialogProps) {
+	<div class="dialog">
+		<div
+			class="dialog__overlay"
+			hx-get="/modal/close"
+			hx-target="#modal-root"
+			hx-swap="innerHTML swap:0.15s"
+			hx-trigger="click"
+		></div>
+		<div
+			class={ ui.Cn("dialog__panel", p.Class) }
+			role="dialog"
+			aria-modal="true"
+			aria-label={ p.Title }
+			hx-get="/modal/close"
+			hx-target="#modal-root"
+			hx-swap="innerHTML swap:0.15s"
+			hx-trigger="keyup[key=='Escape'] from:body"
+			{ p.Attrs... }
+		>
+			<div class="dialog__header">
+				<div>
+					if p.Title != "" {
+						<h2 class="dialog__title">{ p.Title }</h2>
+					}
+					if p.Description != "" {
+						<p class="dialog__description">{ p.Description }</p>
+					}
+				</div>
+				@DialogClose() {
+					✕
+				}
+			</div>
+			{ children... }
+		</div>
+	</div>
+}
+
+// DialogClose is a close control usable anywhere inside the dialog.
+templ DialogClose() {
+	<button
+		type="button"
+		class="dialog__close"
+		aria-label="Close"
+		hx-get="/modal/close"
+		hx-target="#modal-root"
+		hx-swap="innerHTML swap:0.15s"
+	>
+		{ children... }
+	</button>
+}

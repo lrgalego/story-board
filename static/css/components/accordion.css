@@ -1,0 +1,48 @@
+.accordion {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.accordion__item {
+  border-bottom: 1px solid var(--border);
+}
+
+.accordion__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--foreground);
+  text-align: left;
+}
+
+.accordion__trigger:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.accordion__chevron {
+  transition: rotate 0.2s ease;
+  color: var(--muted-foreground);
+}
+
+.accordion__item--open .accordion__chevron {
+  rotate: 180deg;
+}
+
+.accordion__content {
+  padding-bottom: 1rem;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+  animation: accordion-down 0.2s ease;
+}
+
+@keyframes accordion-down {
+  from { opacity: 0; translate: 0 -0.25rem; }
+  to { opacity: 1; translate: 0 0; }
+}

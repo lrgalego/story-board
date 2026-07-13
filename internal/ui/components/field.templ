@@ -1,0 +1,40 @@
+package components
+
+import "story-board/internal/ui"
+
+// Field is the form-row wrapper and the unit of OOB re-rendering: give it
+// a stable ID and handlers can re-render just this field (label + control +
+// error/help text) with hx-swap-oob.
+type FieldProps struct {
+	ID    string // required for OOB targeting
+	Label string
+	For   string // id of the control the label points at
+	Error string // non-empty renders error text (wins over Help)
+	Help  string
+	OOB   bool // render with hx-swap-oob="outerHTML"
+	Class string
+	Attrs templ.Attributes
+}
+
+templ Field(p FieldProps) {
+	<div
+		id={ p.ID }
+		class={ ui.Cn("field", p.Class) }
+		if p.OOB {
+			hx-swap-oob="outerHTML"
+		}
+		{ p.Attrs... }
+	>
+		if p.Label != "" {
+			@Label(LabelProps{For: p.For}) {
+				{ p.Label }
+			}
+		}
+		{ children... }
+		if p.Error != "" {
+			<p class="field__error">{ p.Error }</p>
+		} else if p.Help != "" {
+			<p class="field__help">{ p.Help }</p>
+		}
+	</div>
+}

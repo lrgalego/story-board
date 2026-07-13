@@ -1,0 +1,33 @@
+package components
+
+import "story-board/internal/ui"
+
+type AvatarProps struct {
+	Src      string
+	Alt      string
+	Fallback string // initials shown when Src is empty
+	Size     string // "sm" | "" | "lg"
+	Class    string
+	Attrs    templ.Attributes
+}
+
+func avatarClass(p AvatarProps) string {
+	c := []string{"avatar"}
+	if p.Size != "" {
+		c = append(c, "avatar--"+p.Size)
+	}
+	return ui.Cn(append(c, p.Class)...)
+}
+
+templ Avatar(p AvatarProps) {
+	<span class={ avatarClass(p) } { p.Attrs... }>
+		if p.Src != "" {
+			<img class="avatar__image" src={ p.Src } alt={ p.Alt }/>
+		} else {
+			<span class="avatar__fallback" aria-hidden="true">{ p.Fallback }</span>
+			if p.Alt != "" {
+				<span class="visually-hidden">{ p.Alt }</span>
+			}
+		}
+	</span>
+}

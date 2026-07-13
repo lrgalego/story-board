@@ -1,0 +1,79 @@
+.dialog__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--overlay);
+  animation: dialog-fade-in 0.15s ease;
+}
+
+.dialog__panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 51;
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: min(85dvh, 40rem);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: dialog-pop-in 0.15s ease;
+}
+
+@keyframes dialog-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-pop-in {
+  from { opacity: 0; scale: 0.96; }
+  to { opacity: 1; scale: 1; }
+}
+
+/* Exit: htmx marks #modal-root with htmx-swapping during swap:delay. */
+#modal-root.htmx-swapping .dialog__overlay,
+#modal-root.htmx-swapping .dialog__panel {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dialog__title {
+  font-size: var(--text-lg);
+}
+
+.dialog__description {
+  margin-top: 0.25rem;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+
+.dialog__close {
+  color: var(--muted-foreground);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.3rem;
+  flex-shrink: 0;
+}
+
+.dialog__close:hover {
+  color: var(--foreground);
+}
+
+.dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

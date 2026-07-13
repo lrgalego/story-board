@@ -1,0 +1,37 @@
+package components
+
+import "story-board/internal/ui"
+
+type AlertVariant string
+
+const (
+	AlertDefault     AlertVariant = ""
+	AlertDestructive AlertVariant = "destructive"
+	AlertSuccess     AlertVariant = "success"
+)
+
+type AlertProps struct {
+	Variant AlertVariant
+	Title   string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+func alertClass(p AlertProps) string {
+	c := []string{"alert"}
+	if p.Variant != "" {
+		c = append(c, "alert--"+string(p.Variant))
+	}
+	return ui.Cn(append(c, p.Class)...)
+}
+
+templ Alert(p AlertProps) {
+	<div class={ alertClass(p) } role="alert" { p.Attrs... }>
+		if p.Title != "" {
+			<div class="alert__title">{ p.Title }</div>
+		}
+		<div class="alert__description">
+			{ children... }
+		</div>
+	</div>
+}

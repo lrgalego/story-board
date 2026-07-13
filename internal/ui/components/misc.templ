@@ -1,0 +1,101 @@
+package components
+
+import (
+	"fmt"
+
+	"story-board/internal/ui"
+)
+
+// Separator
+
+templ Separator(orientation string, attrs templ.Attributes) {
+	<div
+		class={ "separator", templ.KV("separator--vertical", orientation == "vertical") }
+		role="separator"
+		aria-orientation={ separatorOrientation(orientation) }
+		{ attrs... }
+	></div>
+}
+
+func separatorOrientation(o string) string {
+	if o == "vertical" {
+		return "vertical"
+	}
+	return "horizontal"
+}
+
+// Skeleton
+
+templ Skeleton(class string) {
+	<div class={ ui.Cn("skeleton", class) }></div>
+}
+
+// Progress
+
+type ProgressProps struct {
+	Value int
+	Max   int // defaults to 100
+	Class string
+	Attrs templ.Attributes
+}
+
+func progressPercent(p ProgressProps) string {
+	max := p.Max
+	if max <= 0 {
+		max = 100
+	}
+	v := p.Value
+	if v < 0 {
+		v = 0
+	}
+	if v > max {
+		v = max
+	}
+	return fmt.Sprintf("width: %d%%", v*100/max)
+}
+
+templ Progress(p ProgressProps) {
+	<div
+		class={ ui.Cn("progress", p.Class) }
+		role="progressbar"
+		aria-valuenow={ fmt.Sprint(p.Value) }
+		aria-valuemin="0"
+		aria-valuemax={ fmt.Sprint(progressMax(p)) }
+		{ p.Attrs... }
+	>
+		<div class="progress__bar" style={ progressPercent(p) }></div>
+	</div>
+}
+
+func progressMax(p ProgressProps) int {
+	if p.Max <= 0 {
+		return 100
+	}
+	return p.Max
+}
+
+// Breadcrumb
+
+type Crumb struct {
+	Label string
+	Href  string // empty = current page
+}
+
+templ Breadcrumb(crumbs []Crumb, attrs templ.Attributes) {
+	<nav class="breadcrumb" aria-label="Breadcrumb" { attrs... }>
+		<ol class="breadcrumb__list" role="list">
+			for i, c := range crumbs {
+				<li class="breadcrumb__item">
+					if c.Href != "" {
+						<a class="breadcrumb__link" href={ templ.SafeURL(c.Href) }>{ c.Label }</a>
+					} else {
+						<span class="breadcrumb__current" aria-current="page">{ c.Label }</span>
+					}
+					if i < len(crumbs)-1 {
+						<span class="breadcrumb__separator" aria-hidden="true">/</span>
+					}
+				</li>
+			}
+		</ol>
+	</nav>
+}

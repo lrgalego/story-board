@@ -1,0 +1,139 @@
+package demos
+
+import "story-board/internal/ui/components"
+
+// Tabs
+
+var demoTabs = []components.Tab{
+	{Value: "account", Label: "Account"},
+	{Value: "password", Label: "Password"},
+	{Value: "team", Label: "Team"},
+}
+
+// TabsFragment is what /demos/tabs re-renders on every switch.
+templ TabsFragment(active string) {
+	@components.Tabs(components.TabsProps{
+		ID:      "demo-tabs",
+		Active:  active,
+		Tabs:    demoTabs,
+		URL:     "/demos/tabs",
+		PushURL: true,
+	}) {
+		@tabsPanelContent(active)
+	}
+}
+
+templ tabsPanelContent(active string) {
+	switch active {
+		case "password":
+			<p>Change your password here. After saving, you will be logged out everywhere.</p>
+		case "team":
+			<p>Invite teammates and manage roles. Seats are billed per member.</p>
+		default:
+			<p>Update your account details. The active tab is chosen by the server from <code>?tab=</code>.</p>
+	}
+}
+
+templ TabsDemo(active string) {
+	@Page("Tabs", "The active tab is a query param; each trigger is an hx-get and the server re-renders the whole component. Reload the pushed URL and the same tab is active.") {
+		@Section("Example", "") {
+			@TabsFragment(active)
+		}
+	}
+}
+
+// TabPanel (responsive)
+
+var demoPanelTabs = []components.Tab{
+	{Value: "overview", Label: "Overview"},
+	{Value: "activity", Label: "Activity"},
+	{Value: "reports", Label: "Reports"},
+	{Value: "settings", Label: "Settings"},
+}
+
+templ TabPanelFragment(active string) {
+	@components.TabPanel(components.TabPanelProps{
+		ID:      "demo-tabpanel",
+		Active:  active,
+		Tabs:    demoPanelTabs,
+		URL:     "/demos/tab-panel",
+		PushURL: true,
+	}) {
+		@tabPanelContent(active)
+	}
+}
+
+templ tabPanelContent(active string) {
+	switch active {
+		case "activity":
+			<p>Recent activity across the workspace.</p>
+		case "reports":
+			<p>Weekly and monthly report exports.</p>
+		case "settings":
+			<p>Workspace-level configuration.</p>
+		default:
+			<p>At desktop widths the triggers sit on top like regular tabs. Narrow the window below 768px and they become a floating pill menu pinned to the bottom of the visual viewport — it stays put when the mobile address bar hides or shows, and respects the safe-area inset.</p>
+	}
+}
+
+templ TabPanelDemo(active string) {
+	@Page("Tab Panel (responsive)", "Same server-state model as Tabs, different presentation per viewport: top strip on desktop, floating bottom menu on mobile.") {
+		@Section("Example", "Resize the window below 768px to see the floating bottom menu.") {
+			@TabPanelFragment(active)
+		}
+	}
+}
+
+// Accordion
+
+func demoAccordionItems() []components.AccordionItem {
+	return []components.AccordionItem{
+		{Value: "item-1", Title: "Is the open state on the server?", Body: accordionBody1()},
+		{Value: "item-2", Title: "Does it support multiple open items?", Body: accordionBody2()},
+		{Value: "item-3", Title: "Is it accessible?", Body: accordionBody3()},
+	}
+}
+
+templ accordionBody1() {
+	<p>Yes. Every trigger is an hx-get whose <code>?open=</code> params are the recomputed open set; the server renders the accordion accordingly.</p>
+}
+
+templ accordionBody2() {
+	<p>Yes — this demo passes <code>Multiple: true</code>, so each toggle adds or removes one value from the set.</p>
+}
+
+templ accordionBody3() {
+	<p>Triggers carry <code>aria-expanded</code>, and content only exists in the DOM when open.</p>
+}
+
+templ AccordionFragment(open []string) {
+	@components.Accordion(components.AccordionProps{
+		ID:       "demo-accordion",
+		Items:    demoAccordionItems(),
+		Open:     open,
+		URL:      "/demos/accordion",
+		Multiple: true,
+	})
+}
+
+templ AccordionDemo(open []string) {
+	@Page("Accordion", "The set of open items is server state, carried in ?open= query params.") {
+		@Section("Example", "") {
+			@AccordionFragment(open)
+		}
+	}
+}
+
+// Pagination (standalone demo reuses the table endpoint state model)
+
+templ PaginationDemo() {
+	@Page("Pagination", "Windowed page links; every link is an hx-get with ?page=n. See the Table demo for pagination wired to real data.") {
+		@Section("Static examples", "") {
+			@components.Stack(components.StackProps{Gap: 4}) {
+				@components.Pagination(components.PaginationProps{Page: 1, TotalPages: 5, URL: "/demos/table", Target: "#table-demo"})
+				@components.Pagination(components.PaginationProps{Page: 6, TotalPages: 12, URL: "/demos/table", Target: "#table-demo"})
+				@components.Pagination(components.PaginationProps{Page: 12, TotalPages: 12, URL: "/demos/table", Target: "#table-demo"})
+			}
+		}
+	}
+}

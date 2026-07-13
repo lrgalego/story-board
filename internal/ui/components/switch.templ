@@ -1,0 +1,27 @@
+package components
+
+import "story-board/internal/ui"
+
+type SwitchProps struct {
+	ID       string
+	Name     string
+	Checked  bool
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+templ Switch(p SwitchProps) {
+	<input
+		type="checkbox"
+		role="switch"
+		name={ p.Name }
+		class={ ui.Cn("switch", p.Class) }
+		checked?={ p.Checked }
+		disabled?={ p.Disabled }
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		{ p.Attrs... }
+	/>
+}

@@ -1,0 +1,47 @@
+package components
+
+import "story-board/internal/ui"
+
+type SelectOption struct {
+	Value    string
+	Label    string
+	Disabled bool
+}
+
+type SelectProps struct {
+	ID          string
+	Name        string
+	Value       string
+	Placeholder string
+	Options     []SelectOption
+	Disabled    bool
+	Invalid     bool
+	Class       string
+	Attrs       templ.Attributes
+}
+
+templ Select(p SelectProps) {
+	<select
+		name={ p.Name }
+		class={ ui.Cn("select", p.Class) }
+		disabled?={ p.Disabled }
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		if p.Invalid {
+			aria-invalid="true"
+		}
+		{ p.Attrs... }
+	>
+		if p.Placeholder != "" {
+			<option value="" disabled selected?={ p.Value == "" }>{ p.Placeholder }</option>
+		}
+		for _, o := range p.Options {
+			<option
+				value={ o.Value }
+				selected?={ p.Value != "" && o.Value == p.Value }
+				disabled?={ o.Disabled }
+			>{ o.Label }</option>
+		}
+	</select>
+}

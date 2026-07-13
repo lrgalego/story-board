@@ -1,0 +1,80 @@
+package components
+
+import (
+	"fmt"
+
+	"story-board/internal/ui"
+)
+
+type InputProps struct {
+	ID          string
+	Type        string // defaults to "text"
+	Name        string
+	Value       string
+	Placeholder string
+	Disabled    bool
+	Invalid     bool
+	Class       string
+	Attrs       templ.Attributes
+}
+
+func inputType(t string) string {
+	if t == "" {
+		return "text"
+	}
+	return t
+}
+
+templ Input(p InputProps) {
+	<input
+		type={ inputType(p.Type) }
+		name={ p.Name }
+		value={ p.Value }
+		placeholder={ p.Placeholder }
+		class={ ui.Cn("input", p.Class) }
+		disabled?={ p.Disabled }
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		if p.Invalid {
+			aria-invalid="true"
+		}
+		{ p.Attrs... }
+	/>
+}
+
+type TextareaProps struct {
+	ID          string
+	Name        string
+	Value       string
+	Placeholder string
+	Rows        int
+	Disabled    bool
+	Invalid     bool
+	Class       string
+	Attrs       templ.Attributes
+}
+
+func textareaRows(r int) int {
+	if r <= 0 {
+		return 3
+	}
+	return r
+}
+
+templ Textarea(p TextareaProps) {
+	<textarea
+		name={ p.Name }
+		placeholder={ p.Placeholder }
+		rows={ fmt.Sprint(textareaRows(p.Rows)) }
+		class={ ui.Cn("input", "textarea", p.Class) }
+		disabled?={ p.Disabled }
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		if p.Invalid {
+			aria-invalid="true"
+		}
+		{ p.Attrs... }
+	>{ p.Value }</textarea>
+}

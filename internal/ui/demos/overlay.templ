@@ -1,0 +1,199 @@
+package demos
+
+import (
+	"fmt"
+
+	"story-board/internal/ui/components"
+)
+
+// Toast
+
+templ ToastDemo() {
+	@Page("Toast", "Toasts arrive as out-of-band swaps: the trigger posts with hx-swap=\"none\" and the response body is only the toast, which htmx inserts into the fixed #toast-region. They self-dismiss after five seconds via a delayed hx-get.") {
+		@Section("Trigger from the server", "") {
+			@components.Stack(components.StackProps{Row: true, Wrap: true, Gap: 3}) {
+				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
+					"hx-post": "/demos/toast/trigger", "hx-vals": `{"variant":""}`, "hx-swap": "none",
+				}}) {
+					Default toast
+				}
+				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
+					"hx-post": "/demos/toast/trigger", "hx-vals": `{"variant":"success"}`, "hx-swap": "none",
+				}}) {
+					Success toast
+				}
+				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
+					"hx-post": "/demos/toast/trigger", "hx-vals": `{"variant":"destructive"}`, "hx-swap": "none",
+				}}) {
+					Destructive toast
+				}
+			}
+		}
+	}
+}
+
+// Dialog
+
+templ DialogDemo() {
+	@Page("Dialog / Modal", "The dialog is server-rendered HTML loaded into the #modal-root slot. Closing swaps the slot empty (Esc and overlay click included). This one contains a form that validates via OOB inside the modal; a valid submit closes it OOB and fires a toast.") {
+		@Section("Example", "") {
+			@components.Button(components.ButtonProps{Attrs: templ.Attributes{
+				"hx-get": "/demos/dialog/example", "hx-target": "#modal-root", "hx-swap": "innerHTML",
+			}}) {
+				Open dialog
+			}
+		}
+	}
+}
+
+// DialogNameField is shared by the dialog's initial render and the submit
+// handler's OOB error re-render.
+templ DialogNameField(value, errMsg string, oob bool) {
+	@components.Field(components.FieldProps{ID: "dlg-field-name", Label: "Project name", For: "dlg-name", Error: errMsg, Help: "Lowercase letters, digits and dashes.", OOB: oob}) {
+		@components.Input(components.InputProps{ID: "dlg-name", Name: "project", Value: value, Placeholder: "my-project", Invalid: errMsg != ""})
+	}
+}
+
+templ DialogExample() {
+	@components.Dialog(components.DialogProps{Title: "New project", Description: "Give the project a name. Validation happens server-side, inside the modal, via OOB."}) {
+		<form hx-post="/demos/dialog/submit" hx-swap="none">
+			@components.Stack(components.StackProps{Gap: 4}) {
+				@DialogNameField("", "", false)
+				<div class="dialog__footer">
+					@components.DialogClose() {
+						Cancel
+					}
+					@components.Button(components.ButtonProps{Type: "submit"}) {
+						Create
+					}
+				</div>
+			}
+		</form>
+	}
+}
+
+// CloseModalOOB empties #modal-root from within any OOB response.
+templ CloseModalOOB() {
+	<div id="modal-root" hx-swap-oob="innerHTML"></div>
+}
+
+// Side panel
+
+templ SidePanelDemo() {
+	@Page("Side Panel", "A sheet/drawer loaded into the #panel-root slot, sliding from either edge. Closing (button, overlay, Esc) swaps the slot empty; the swap delay lets the slide-out transition play.") {
+		@Section("Example", "") {
+			@components.Stack(components.StackProps{Row: true, Gap: 3}) {
+				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
+					"hx-get": "/demos/panel/example?side=right", "hx-target": "#panel-root", "hx-swap": "innerHTML",
+				}}) {
+					Open right
+				}
+				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
+					"hx-get": "/demos/panel/example?side=left", "hx-target": "#panel-root", "hx-swap": "innerHTML",
+				}}) {
+					Open left
+				}
+			}
+		}
+	}
+}
+
+templ PanelExample(side string) {
+	@components.SidePanel(components.SidePanelProps{Title: "Notification settings", Description: "Server-rendered panel content.", Side: side}) {
+		@components.Stack(components.StackProps{Gap: 4}) {
+			@components.Label(components.LabelProps{}) {
+				@components.Switch(components.SwitchProps{Name: "mentions", Checked: true})
+				Mentions
+			}
+			@components.Label(components.LabelProps{}) {
+				@components.Switch(components.SwitchProps{Name: "replies", Checked: true})
+				Replies
+			}
+			@components.Label(components.LabelProps{}) {
+				@components.Switch(components.SwitchProps{Name: "digest"})
+				Weekly digest
+			}
+			@components.Separator("", nil)
+			<p class="text-muted">Anything can live here — forms in a panel validate OOB exactly like the dialog demo.</p>
+		}
+	}
+}
+
+// Dropdown
+
+templ DropdownDemo() {
+	@Page("Dropdown Menu", "Native Popover API: light dismiss (outside click, Esc) with zero JavaScript. Anchor positioning pins it to the trigger in browsers that support it; others center it.") {
+		@Section("Example", "") {
+			@components.DropdownTrigger("demo-menu", "btn btn--outline", nil) {
+				Open menu ▾
+			}
+			@components.DropdownContent(components.DropdownProps{ID: "demo-menu"}) {
+				@components.DropdownLabel() {
+					My account
+				}
+				@components.DropdownItem(nil) {
+					Profile
+				}
+				@components.DropdownItem(nil) {
+					Billing
+				}
+				@components.DropdownSeparator()
+				@components.DropdownItem(templ.Attributes{
+					"hx-post": "/demos/toast/trigger", "hx-vals": `{"variant":"","title":"Logged out"}`, "hx-swap": "none",
+				}) {
+					Log out (fires a toast)
+				}
+			}
+		}
+	}
+}
+
+// Image viewer
+
+templ ImageViewerDemo() {
+	@Page("Image Viewer", "Click a thumbnail to open the lightbox in #modal-root. Prev/next (buttons or arrow keys) are hx-gets — the current index is server state.") {
+		@Section("Gallery", "") {
+			@components.ImageThumbs(components.ImageThumbsProps{Images: ViewerImages, URL: "/demos/viewer"})
+		}
+	}
+}
+
+// Content editable
+
+templ ContentEditableDemo(content string, chars int) {
+	@Page("Content Editable", "A contenteditable region that syncs to the server on blur and while typing (debounced). The server persists it (in memory here) and answers with an OOB status badge — reload the page and the content is still there.") {
+		@Section("Notes", "") {
+			@components.Stack(components.StackProps{Gap: 3, Class: "demo-fill"}) {
+				@components.ContentEditable(components.ContentEditableProps{
+					ID:          "demo-editable",
+					Content:     content,
+					Placeholder: "Type something…",
+					URL:         "/demos/editable/save",
+				})
+				@EditableStatus(chars, false, false)
+			}
+		}
+	}
+}
+
+// EditableStatus is the OOB unit for the save handler.
+templ EditableStatus(chars int, saved, oob bool) {
+	<span
+		id="editable-status"
+		class="editable-status"
+		if oob {
+			hx-swap-oob="outerHTML"
+		}
+	>
+		if saved {
+			@components.Badge(components.BadgeSuccess, nil) {
+				Saved
+			}
+		} else {
+			@components.Badge(components.BadgeSecondary, nil) {
+				Idle
+			}
+		}
+		<span class="text-muted">{ fmt.Sprintf("%d characters", chars) }</span>
+	</span>
+}

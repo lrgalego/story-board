@@ -1,0 +1,73 @@
+package components
+
+import "story-board/internal/ui"
+
+type CheckboxProps struct {
+	ID       string
+	Name     string
+	Value    string
+	Checked  bool
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+func checkboxValue(v string) string {
+	if v == "" {
+		return "on"
+	}
+	return v
+}
+
+templ Checkbox(p CheckboxProps) {
+	<input
+		type="checkbox"
+		name={ p.Name }
+		value={ checkboxValue(p.Value) }
+		class={ ui.Cn("checkbox", p.Class) }
+		checked?={ p.Checked }
+		disabled?={ p.Disabled }
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		{ p.Attrs... }
+	/>
+}
+
+type RadioItem struct {
+	Value       string
+	Label       string
+	Description string
+	Disabled    bool
+}
+
+type RadioGroupProps struct {
+	Name  string
+	Value string // the checked item
+	Items []RadioItem
+	Class string
+	Attrs templ.Attributes
+}
+
+templ RadioGroup(p RadioGroupProps) {
+	<div class={ ui.Cn("radio-group", p.Class) } role="radiogroup" { p.Attrs... }>
+		for _, item := range p.Items {
+			<label class={ "radio-group__item", templ.KV("radio-group__item--disabled", item.Disabled) }>
+				<input
+					type="radio"
+					class="radio"
+					name={ p.Name }
+					value={ item.Value }
+					checked?={ item.Value == p.Value }
+					disabled?={ item.Disabled }
+				/>
+				<span class="radio-group__text">
+					<span class="radio-group__label">{ item.Label }</span>
+					if item.Description != "" {
+						<span class="radio-group__description">{ item.Description }</span>
+					}
+				</span>
+			</label>
+		}
+	</div>
+}

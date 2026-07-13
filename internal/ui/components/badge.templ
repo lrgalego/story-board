@@ -1,0 +1,27 @@
+package components
+
+import "story-board/internal/ui"
+
+type BadgeVariant string
+
+const (
+	BadgeDefault     BadgeVariant = ""
+	BadgeSecondary   BadgeVariant = "secondary"
+	BadgeDestructive BadgeVariant = "destructive"
+	BadgeSuccess     BadgeVariant = "success"
+	BadgeOutline     BadgeVariant = "outline"
+)
+
+func badgeClass(v BadgeVariant, class string) string {
+	c := []string{"badge"}
+	if v != "" {
+		c = append(c, "badge--"+string(v))
+	}
+	return ui.Cn(append(c, class)...)
+}
+
+templ Badge(variant BadgeVariant, attrs templ.Attributes) {
+	<span class={ badgeClass(variant, "") } { attrs... }>
+		{ children... }
+	</span>
+}

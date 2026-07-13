@@ -1,0 +1,78 @@
+/* Responsive tab panel: strip on top (desktop), floating bottom menu
+   (mobile). One markup, media queries decide. */
+
+.tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.tabpanel__nav {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+
+.tabpanel__trigger {
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tabpanel__trigger:hover {
+  color: var(--foreground);
+}
+
+.tabpanel__trigger--active {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 767px) {
+  /* Floating pill menu pinned to the bottom of the *visual* viewport.
+     position: fixed tracks the visual viewport when the mobile address
+     bar collapses/expands; max() keeps it above the home-indicator via
+     the safe-area inset (requires viewport-fit=cover). */
+  .tabpanel__nav {
+    position: fixed;
+    left: 50%;
+    translate: -50% 0;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    align-self: auto;
+    max-width: calc(100vw - 1.5rem);
+    overflow-x: auto;
+    background: color-mix(in oklab, var(--popover), transparent 8%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-lg);
+    padding: 0.3rem;
+  }
+
+  .tabpanel__trigger {
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+  }
+
+  .tabpanel__trigger--active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  /* Keep panel content from hiding behind the floating menu. */
+  .tabpanel__panel {
+    padding-bottom: 4.5rem;
+  }
+}

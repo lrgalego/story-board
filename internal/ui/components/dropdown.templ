@@ -1,0 +1,62 @@
+package components
+
+import "story-board/internal/ui"
+
+// Dropdown uses the native Popover API: light-dismiss (outside click,
+// Esc) with zero JS. Positioning next to the trigger uses CSS anchor
+// positioning where available; browsers without it center the menu,
+// which stays fully functional.
+
+// DropdownTrigger wraps its children in a button that toggles the popover.
+templ DropdownTrigger(forID, class string, attrs templ.Attributes) {
+	<button
+		type="button"
+		popovertarget={ forID }
+		class={ class }
+		style={ templ.SafeCSS("anchor-name: --" + forID) }
+		{ attrs... }
+	>
+		{ children... }
+	</button>
+}
+
+type DropdownProps struct {
+	ID    string // must match the trigger's forID
+	Align string // "start" (default) | "end"
+	Class string
+	Attrs templ.Attributes
+}
+
+func dropdownClass(p DropdownProps) string {
+	c := []string{"dropdown"}
+	if p.Align == "end" {
+		c = append(c, "dropdown--end")
+	}
+	return ui.Cn(append(c, p.Class)...)
+}
+
+templ DropdownContent(p DropdownProps) {
+	<div
+		id={ p.ID }
+		popover="auto"
+		class={ dropdownClass(p) }
+		style={ templ.SafeCSS("position-anchor: --" + p.ID) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+templ DropdownItem(attrs templ.Attributes) {
+	<button type="button" class="dropdown__item" { attrs... }>
+		{ children... }
+	</button>
+}
+
+templ DropdownLabel() {
+	<div class="dropdown__label">{ children... }</div>
+}
+
+templ DropdownSeparator() {
+	<div class="dropdown__separator" role="separator"></div>
+}

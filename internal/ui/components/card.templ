@@ -1,0 +1,35 @@
+package components
+
+import "story-board/internal/ui"
+
+templ Card(class string, attrs templ.Attributes) {
+	<div class={ ui.Cn("card", class) } { attrs... }>
+		{ children... }
+	</div>
+}
+
+templ CardHeader() {
+	<div class="card__header">
+		{ children... }
+	</div>
+}
+
+templ CardTitle() {
+	<h3 class="card__title">{ children... }</h3>
+}
+
+templ CardDescription() {
+	<p class="card__description">{ children... }</p>
+}
+
+templ CardContent() {
+	<div class="card__content">
+		{ children... }
+	</div>
+}
+
+templ CardFooter() {
+	<div class="card__footer">
+		{ children... }
+	</div>
+}

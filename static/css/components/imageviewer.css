@@ -1,0 +1,129 @@
+/* Thumbnail grid */
+
+.image-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.image-thumbs__item {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  transition: scale 0.15s ease, box-shadow 0.15s ease;
+}
+
+.image-thumbs__item:hover {
+  scale: 1.02;
+  box-shadow: var(--shadow-md);
+}
+
+.image-thumbs__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Lightbox */
+
+.lightbox__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in oklab, var(--overlay), black 40%);
+  animation: dialog-fade-in 0.15s ease;
+}
+
+.lightbox__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3rem 4.5rem;
+  pointer-events: none;
+  animation: dialog-pop-in 0.15s ease;
+}
+
+.lightbox__image {
+  max-width: 100%;
+  max-height: calc(100dvh - 8rem);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+}
+
+.lightbox__caption {
+  color: white;
+  font-size: var(--text-sm);
+  opacity: 0.85;
+  pointer-events: auto;
+}
+
+#modal-root.htmx-swapping .lightbox__overlay,
+#modal-root.htmx-swapping .lightbox__stage {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.lightbox__close {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+  z-index: 62;
+  color: white;
+  font-size: var(--text-lg);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: oklch(1 0 0 / 0.1);
+}
+
+.lightbox__close:hover {
+  background: oklch(1 0 0 / 0.2);
+}
+
+.lightbox__counter {
+  position: fixed;
+  top: max(1.4rem, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 62;
+  color: white;
+  font-size: var(--text-sm);
+  opacity: 0.8;
+}
+
+.lightbox__nav {
+  position: fixed;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 62;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: oklch(1 0 0 / 0.1);
+  color: white;
+  font-size: 1.75rem;
+  line-height: 1;
+  display: grid;
+  place-content: center;
+}
+
+.lightbox__nav:hover {
+  background: oklch(1 0 0 / 0.25);
+}
+
+.lightbox__nav--prev { left: 1rem; }
+.lightbox__nav--next { right: 1rem; }
+
+@media (max-width: 767px) {
+  .lightbox__stage { padding: 3rem 0.5rem 4rem; }
+  .lightbox__nav { top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); translate: 0 0; }
+}

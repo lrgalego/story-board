@@ -1,0 +1,80 @@
+.toast-region {
+  position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  right: 1rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(22rem, calc(100vw - 2rem));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-lg);
+  animation: toast-in 0.25s ease;
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; translate: 0 0.5rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* htmx adds htmx-swapping during the swap:delay — this is the exit. */
+.toast.htmx-swapping {
+  opacity: 0;
+  translate: 0.5rem 0;
+}
+
+.toast__body {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.toast__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.toast__description {
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+
+.toast__close {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  padding: 0.15rem;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.toast__close:hover {
+  color: var(--foreground);
+}
+
+.toast--success {
+  border-color: color-mix(in oklab, var(--success), transparent 50%);
+}
+
+.toast--success .toast__title {
+  color: var(--success);
+}
+
+.toast--destructive {
+  border-color: color-mix(in oklab, var(--destructive), transparent 50%);
+}
+
+.toast--destructive .toast__title {
+  color: var(--destructive);
+}

@@ -1,0 +1,67 @@
+package components
+
+import "story-board/internal/ui"
+
+// SidePanel (sheet/drawer) renders into #panel-root (see layout.PanelRoot).
+// Open with any hx-get targeting #panel-root; GET /panel/close empties the
+// slot — the swap:delay lets the slide-out transition play.
+type SidePanelProps struct {
+	Title       string
+	Description string
+	Side        string // "right" (default) | "left"
+	Class       string
+	Attrs       templ.Attributes
+}
+
+func sidePanelClass(p SidePanelProps) string {
+	c := []string{"side-panel__panel"}
+	if p.Side == "left" {
+		c = append(c, "side-panel__panel--left")
+	}
+	return ui.Cn(append(c, p.Class)...)
+}
+
+templ SidePanel(p SidePanelProps) {
+	<div class="side-panel">
+		<div
+			class="side-panel__overlay"
+			hx-get="/panel/close"
+			hx-target="#panel-root"
+			hx-swap="innerHTML swap:0.25s"
+			hx-trigger="click"
+		></div>
+		<aside
+			class={ sidePanelClass(p) }
+			role="dialog"
+			aria-modal="true"
+			aria-label={ p.Title }
+			hx-get="/panel/close"
+			hx-target="#panel-root"
+			hx-swap="innerHTML swap:0.25s"
+			hx-trigger="keyup[key=='Escape'] from:body"
+			{ p.Attrs... }
+		>
+			<div class="side-panel__header">
+				<div>
+					if p.Title != "" {
+						<h2 class="side-panel__title">{ p.Title }</h2>
+					}
+					if p.Description != "" {
+						<p class="side-panel__description">{ p.Description }</p>
+					}
+				</div>
+				<button
+					type="button"
+					class="side-panel__close"
+					aria-label="Close"
+					hx-get="/panel/close"
+					hx-target="#panel-root"
+					hx-swap="innerHTML swap:0.25s"
+				>✕</button>
+			</div>
+			<div class="side-panel__content">
+				{ children... }
+			</div>
+		</aside>
+	</div>
+}

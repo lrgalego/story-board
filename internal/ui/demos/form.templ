@@ -1,0 +1,85 @@
+package demos
+
+import "story-board/internal/ui/components"
+
+// The signup demo proves per-field OOB re-rendering: the form posts with
+// hx-swap="none" and the server responds only with the Field fragments
+// that need updating (plus a toast on success). Each field templ below is
+// used for both the initial render (oob=false) and handler responses
+// (oob=true) so markup can never drift between the two.
+
+type SignupValues struct {
+	Name  string
+	Email string
+	Plan  string
+	Terms bool
+}
+
+type SignupErrors struct {
+	Name  string
+	Email string
+	Plan  string
+	Terms string
+}
+
+templ SignupNameField(v SignupValues, e SignupErrors, oob bool) {
+	@components.Field(components.FieldProps{ID: "field-name", Label: "Name", For: "signup-name", Error: e.Name, OOB: oob}) {
+		@components.Input(components.InputProps{ID: "signup-name", Name: "name", Value: v.Name, Placeholder: "Ada Lovelace", Invalid: e.Name != ""})
+	}
+}
+
+templ SignupEmailField(v SignupValues, e SignupErrors, oob bool) {
+	@components.Field(components.FieldProps{ID: "field-email", Label: "Email", For: "signup-email", Error: e.Email, Help: "We never share it.", OOB: oob}) {
+		@components.Input(components.InputProps{ID: "signup-email", Type: "email", Name: "email", Value: v.Email, Placeholder: "ada@example.com", Invalid: e.Email != ""})
+	}
+}
+
+templ SignupPlanField(v SignupValues, e SignupErrors, oob bool) {
+	@components.Field(components.FieldProps{ID: "field-plan", Label: "Plan", For: "signup-plan", Error: e.Plan, OOB: oob}) {
+		@components.Select(components.SelectProps{
+			ID:          "signup-plan",
+			Name:        "plan",
+			Value:       v.Plan,
+			Placeholder: "Choose a plan",
+			Invalid:     e.Plan != "",
+			Options: []components.SelectOption{
+				{Value: "free", Label: "Free"},
+				{Value: "pro", Label: "Pro"},
+				{Value: "enterprise", Label: "Enterprise"},
+			},
+		})
+	}
+}
+
+templ SignupTermsField(v SignupValues, e SignupErrors, oob bool) {
+	@components.Field(components.FieldProps{ID: "field-terms", Error: e.Terms, OOB: oob}) {
+		@components.Label(components.LabelProps{}) {
+			@components.Checkbox(components.CheckboxProps{Name: "terms", Checked: v.Terms})
+			I accept the terms and conditions
+		}
+	}
+}
+
+templ FormDemo() {
+	@Page("Form with OOB validation", "The form posts with hx-swap=\"none\"; the server answers only with hx-swap-oob Field fragments. Submit it empty: the invalid fields re-render in place — including their typed values — and nothing else on the page moves.") {
+		@Section("Sign up", "") {
+			@components.Card("demo-card", nil) {
+				@components.CardContent() {
+					<form hx-post="/demos/form/submit" hx-swap="none" novalidate>
+						@components.Stack(components.StackProps{Gap: 4}) {
+							@SignupNameField(SignupValues{}, SignupErrors{}, false)
+							@SignupEmailField(SignupValues{}, SignupErrors{}, false)
+							@SignupPlanField(SignupValues{}, SignupErrors{}, false)
+							@SignupTermsField(SignupValues{}, SignupErrors{}, false)
+							@components.Stack(components.StackProps{Row: true, Justify: "end"}) {
+								@components.Button(components.ButtonProps{Type: "submit"}) {
+									Create account
+								}
+							}
+						}
+					</form>
+				}
+			}
+		}
+	}
+}

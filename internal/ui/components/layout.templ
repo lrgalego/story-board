@@ -1,0 +1,83 @@
+package components
+
+import (
+	"fmt"
+
+	"story-board/internal/ui"
+)
+
+// Thin templ wrappers over the layout utility classes in base.css.
+
+templ Container(class string) {
+	<div class={ ui.Cn("container", class) }>
+		{ children... }
+	</div>
+}
+
+type GridProps struct {
+	Cols   int // 1-6 or 12
+	ColsMd int
+	ColsLg int
+	Gap    int // 1,2,3,4,6,8
+	Class  string
+	Attrs  templ.Attributes
+}
+
+func gridClass(p GridProps) string {
+	c := []string{"grid"}
+	if p.Cols > 0 {
+		c = append(c, fmt.Sprintf("grid--cols-%d", p.Cols))
+	}
+	if p.ColsMd > 0 {
+		c = append(c, fmt.Sprintf("grid--md-cols-%d", p.ColsMd))
+	}
+	if p.ColsLg > 0 {
+		c = append(c, fmt.Sprintf("grid--lg-cols-%d", p.ColsLg))
+	}
+	if p.Gap > 0 {
+		c = append(c, fmt.Sprintf("gap-%d", p.Gap))
+	}
+	return ui.Cn(append(c, p.Class)...)
+}
+
+templ Grid(p GridProps) {
+	<div class={ gridClass(p) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+type StackProps struct {
+	Row     bool
+	Wrap    bool
+	Gap     int    // 1,2,3,4,6,8
+	Align   string // start|center|end|stretch
+	Justify string // start|center|end|between
+	Class   string
+	Attrs   templ.Attributes
+}
+
+func stackClass(p StackProps) string {
+	c := []string{"stack"}
+	if p.Row {
+		c = append(c, "stack--row")
+	}
+	if p.Wrap {
+		c = append(c, "stack--wrap")
+	}
+	if p.Gap > 0 {
+		c = append(c, fmt.Sprintf("gap-%d", p.Gap))
+	}
+	if p.Align != "" {
+		c = append(c, "stack--align-"+p.Align)
+	}
+	if p.Justify != "" {
+		c = append(c, "stack--justify-"+p.Justify)
+	}
+	return ui.Cn(append(c, p.Class)...)
+}
+
+templ Stack(p StackProps) {
+	<div class={ stackClass(p) } { p.Attrs... }>
+		{ children... }
+	</div>
+}

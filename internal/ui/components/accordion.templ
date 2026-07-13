@@ -1,0 +1,76 @@
+package components
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+
+	"story-board/internal/ui"
+)
+
+type AccordionItem struct {
+	Value string
+	Title string
+	Body  templ.Component
+}
+
+// AccordionProps: the open set is entirely server state — every toggle is
+// an hx-get that re-renders the component with the recomputed set.
+type AccordionProps struct {
+	ID       string
+	Items    []AccordionItem
+	Open     []string
+	URL      string // endpoint rendering this component; ?open=... appended
+	Multiple bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// accordionHref computes the query for toggling one item.
+func accordionHref(p AccordionProps, value string) string {
+	var next []string
+	if slices.Contains(p.Open, value) {
+		for _, v := range p.Open {
+			if v != value {
+				next = append(next, v)
+			}
+		}
+	} else if p.Multiple {
+		next = append(append(next, p.Open...), value)
+	} else {
+		next = []string{value}
+	}
+	q := make([]string, 0, len(next))
+	for _, v := range next {
+		q = append(q, "open="+v)
+	}
+	if len(q) == 0 {
+		return p.URL + "?open="
+	}
+	return p.URL + "?" + strings.Join(q, "&")
+}
+
+templ Accordion(p AccordionProps) {
+	<div id={ p.ID } class={ ui.Cn("accordion", p.Class) } { p.Attrs... }>
+		for _, item := range p.Items {
+			<div class={ "accordion__item", templ.KV("accordion__item--open", slices.Contains(p.Open, item.Value)) }>
+				<button
+					type="button"
+					class="accordion__trigger"
+					aria-expanded={ strconv.FormatBool(slices.Contains(p.Open, item.Value)) }
+					hx-get={ accordionHref(p, item.Value) }
+					hx-target={ "#" + p.ID }
+					hx-swap="outerHTML"
+				>
+					{ item.Title }
+					<span class="accordion__chevron" aria-hidden="true">⌄</span>
+				</button>
+				if slices.Contains(p.Open, item.Value) {
+					<div class="accordion__content">
+						@item.Body
+					</div>
+				}
+			</div>
+		}
+	</div>
+}

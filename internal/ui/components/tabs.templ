@@ -1,0 +1,86 @@
+package components
+
+import (
+	"strconv"
+
+	"story-board/internal/ui"
+)
+
+type Tab struct {
+	Value string
+	Label string
+}
+
+// TabsProps drives a server-state tab strip: clicking a trigger asks the
+// server for the same component with a different active tab; the whole
+// container swaps via outerHTML so state never lives on the client.
+type TabsProps struct {
+	ID      string // container id, htmx target
+	Active  string
+	Tabs    []Tab
+	URL     string // endpoint rendering this component; ?tab=value is appended
+	PushURL bool
+	Class   string
+	Attrs   templ.Attributes
+}
+
+templ Tabs(p TabsProps) {
+	<div id={ p.ID } class={ ui.Cn("tabs", p.Class) } { p.Attrs... }>
+		<div class="tabs__list" role="tablist">
+			for _, t := range p.Tabs {
+				<button
+					type="button"
+					role="tab"
+					class={ "tabs__trigger", templ.KV("tabs__trigger--active", t.Value == p.Active) }
+					aria-selected={ strconv.FormatBool(t.Value == p.Active) }
+					hx-get={ p.URL + "?tab=" + t.Value }
+					hx-target={ "#" + p.ID }
+					hx-swap="outerHTML"
+					if p.PushURL {
+						hx-push-url="true"
+					}
+				>{ t.Label }</button>
+			}
+		</div>
+		<div class="tabs__panel" role="tabpanel">
+			{ children... }
+		</div>
+	</div>
+}
+
+// TabPanel is the responsive variant: tab strip on top on desktop, a
+// floating bottom menu on mobile (safe-area aware, plays well with the
+// browser address bar hiding/showing). Same server-state model as Tabs.
+type TabPanelProps struct {
+	ID      string
+	Active  string
+	Tabs    []Tab
+	URL     string
+	PushURL bool
+	Class   string
+	Attrs   templ.Attributes
+}
+
+templ TabPanel(p TabPanelProps) {
+	<div id={ p.ID } class={ ui.Cn("tabpanel", p.Class) } { p.Attrs... }>
+		<nav class="tabpanel__nav" role="tablist" aria-label="Sections">
+			for _, t := range p.Tabs {
+				<button
+					type="button"
+					role="tab"
+					class={ "tabpanel__trigger", templ.KV("tabpanel__trigger--active", t.Value == p.Active) }
+					aria-selected={ strconv.FormatBool(t.Value == p.Active) }
+					hx-get={ p.URL + "?tab=" + t.Value }
+					hx-target={ "#" + p.ID }
+					hx-swap="outerHTML"
+					if p.PushURL {
+						hx-push-url="true"
+					}
+				>{ t.Label }</button>
+			}
+		</nav>
+		<div class="tabpanel__panel" role="tabpanel">
+			{ children... }
+		</div>
+	</div>
+}

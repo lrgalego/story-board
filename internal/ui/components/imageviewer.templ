@@ -1,0 +1,112 @@
+package components
+
+import (
+	"fmt"
+
+	"story-board/internal/ui"
+)
+
+type ViewerImage struct {
+	Src     string
+	Thumb   string // falls back to Src when empty
+	Caption string
+}
+
+func viewerThumb(img ViewerImage) string {
+	if img.Thumb != "" {
+		return img.Thumb
+	}
+	return img.Src
+}
+
+// ImageThumbs is the gallery grid. Clicking a thumbnail asks the server
+// for the lightbox at that index, loaded into #modal-root.
+type ImageThumbsProps struct {
+	Images []ViewerImage
+	URL    string // lightbox endpoint, e.g. /demos/viewer; ?img=i appended
+	Class  string
+	Attrs  templ.Attributes
+}
+
+templ ImageThumbs(p ImageThumbsProps) {
+	<div class={ ui.Cn("image-thumbs", p.Class) } { p.Attrs... }>
+		for i, img := range p.Images {
+			<button
+				type="button"
+				class="image-thumbs__item"
+				aria-label={ fmt.Sprintf("Open image %d of %d", i+1, len(p.Images)) }
+				hx-get={ fmt.Sprintf("%s?img=%d", p.URL, i) }
+				hx-target="#modal-root"
+				hx-swap="innerHTML"
+			>
+				<img src={ viewerThumb(img) } alt={ img.Caption } loading="lazy"/>
+			</button>
+		}
+	</div>
+}
+
+// ImageLightbox is the full-screen viewer. Prev/next are hx-gets that
+// re-render it at a different index — the index is pure server state.
+type ImageLightboxProps struct {
+	Images []ViewerImage
+	Index  int
+	URL    string
+}
+
+templ ImageLightbox(p ImageLightboxProps) {
+	<div class="lightbox">
+		<div
+			class="lightbox__overlay"
+			hx-get="/modal/close"
+			hx-target="#modal-root"
+			hx-swap="innerHTML swap:0.15s"
+			hx-trigger="click"
+		></div>
+		<figure
+			class="lightbox__stage"
+			role="dialog"
+			aria-modal="true"
+			aria-label={ fmt.Sprintf("Image %d of %d", p.Index+1, len(p.Images)) }
+			hx-get="/modal/close"
+			hx-target="#modal-root"
+			hx-swap="innerHTML swap:0.15s"
+			hx-trigger="keyup[key=='Escape'] from:body"
+		>
+			<img class="lightbox__image" src={ p.Images[p.Index].Src } alt={ p.Images[p.Index].Caption }/>
+			if p.Images[p.Index].Caption != "" {
+				<figcaption class="lightbox__caption">{ p.Images[p.Index].Caption }</figcaption>
+			}
+		</figure>
+		<button
+			type="button"
+			class="lightbox__close"
+			aria-label="Close"
+			hx-get="/modal/close"
+			hx-target="#modal-root"
+			hx-swap="innerHTML swap:0.15s"
+		>✕</button>
+		<div class="lightbox__counter">{ fmt.Sprintf("%d / %d", p.Index+1, len(p.Images)) }</div>
+		if p.Index > 0 {
+			<button
+				type="button"
+				class="lightbox__nav lightbox__nav--prev"
+				aria-label="Previous image"
+				hx-get={ fmt.Sprintf("%s?img=%d", p.URL, p.Index-1) }
+				hx-target="#modal-root"
+				hx-swap="innerHTML"
+				hx-trigger="click, keyup[key=='ArrowLeft'] from:body"
+			>‹</button>
+		}
+		if p.Index < len(p.Images)-1 {
+			<button
+				type="button"
+				class="lightbox__nav lightbox__nav--next"
+				aria-label="Next image"
+				hx-get={ fmt.Sprintf("%s?img=%d", p.URL, p.Index+1) }
+				hx-target="#modal-root"
+				hx-swap="innerHTML"
+				hx-trigger="click, keyup[key=='ArrowRight'] from:body"
+			>›</button>
+		}
+	</div>
+}

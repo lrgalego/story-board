@@ -1,0 +1,100 @@
+package demos
+
+import (
+	"fmt"
+
+	"story-board/internal/ui/components"
+)
+
+type Person struct {
+	Name   string
+	Email  string
+	Role   string
+	Status string
+}
+
+// TableState is computed entirely by the handler: sorted, paged rows plus
+// the parameters needed to build sort links and pagination.
+type TableState struct {
+	Rows       []Person
+	Sort       string
+	Dir        string
+	Page       int
+	TotalPages int
+	Total      int
+}
+
+func tableExtra(s TableState) string {
+	return fmt.Sprintf("&sort=%s&dir=%s", s.Sort, s.Dir)
+}
+
+func personStatusVariant(status string) components.BadgeVariant {
+	switch status {
+	case "active":
+		return components.BadgeSuccess
+	case "invited":
+		return components.BadgeSecondary
+	default:
+		return components.BadgeOutline
+	}
+}
+
+// TableDemoFragment is the re-render unit: sort links and page links all
+// target #table-demo and swap it whole.
+templ TableDemoFragment(s TableState) {
+	<div id="table-demo" class="demo-fill">
+		@components.Table(nil) {
+			@components.TableHeader() {
+				@components.TableRow(nil) {
+					@components.SortableHead(components.SortableHeadProps{Label: "Name", Column: "name", Sort: s.Sort, Dir: s.Dir, URL: "/demos/table", Target: "#table-demo"})
+					@components.SortableHead(components.SortableHeadProps{Label: "Email", Column: "email", Sort: s.Sort, Dir: s.Dir, URL: "/demos/table", Target: "#table-demo"})
+					@components.SortableHead(components.SortableHeadProps{Label: "Role", Column: "role", Sort: s.Sort, Dir: s.Dir, URL: "/demos/table", Target: "#table-demo"})
+					@components.TableHead(nil) {
+						Status
+					}
+				}
+			}
+			@components.TableBody() {
+				for _, p := range s.Rows {
+					@components.TableRow(nil) {
+						@components.TableCell(nil) {
+							{ p.Name }
+						}
+						@components.TableCell(nil) {
+							{ p.Email }
+						}
+						@components.TableCell(nil) {
+							{ p.Role }
+						}
+						@components.TableCell(nil) {
+							@components.Badge(personStatusVariant(p.Status), nil) {
+								{ p.Status }
+							}
+						}
+					}
+				}
+			}
+			@components.TableCaption() {
+				{ fmt.Sprintf("%d people — sorted by %s (%s), page %d of %d", s.Total, s.Sort, s.Dir, s.Page, s.TotalPages) }
+			}
+		}
+		@components.Stack(components.StackProps{Row: true, Justify: "end", Class: "table-demo__pager"}) {
+			@components.Pagination(components.PaginationProps{
+				Page:       s.Page,
+				TotalPages: s.TotalPages,
+				URL:        "/demos/table",
+				Extra:      tableExtra(s),
+				Target:     "#table-demo",
+				PushURL:    true,
+			})
+		}
+	</div>
+}
+
+templ TableDemo(s TableState) {
+	@Page("Table", "Sorting and pagination are server state: every column header and page link is an hx-get carrying query params; the server re-renders the fragment. URLs are pushed, so any state deep-links.") {
+		@Section("People", "") {
+			@TableDemoFragment(s)
+		}
+	}
+}
