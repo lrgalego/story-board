@@ -24,8 +24,11 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.tabs__trigger:hover {
-  color: var(--foreground);
+/* Hover-capable devices only — avoids sticky :hover on touch. */
+@media (hover: hover) {
+  .tabs__trigger:hover:not(.tabs__trigger--active) {
+    color: var(--foreground);
+  }
 }
 
 .tabs__trigger--active {

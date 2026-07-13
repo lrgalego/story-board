@@ -28,8 +28,12 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.tabpanel__trigger:hover {
-  color: var(--foreground);
+/* Hover only on devices that hover: on touch, taps leave a sticky
+   :hover that would otherwise override the active pill's text color. */
+@media (hover: hover) {
+  .tabpanel__trigger:hover:not(.tabpanel__trigger--active) {
+    color: var(--foreground);
+  }
 }
 
 .tabpanel__trigger--active {
