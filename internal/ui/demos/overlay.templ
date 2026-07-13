@@ -122,7 +122,7 @@ templ PanelExample(side string) {
 // Dropdown
 
 templ DropdownDemo() {
-	@Page("Dropdown Menu", "Native Popover API: light dismiss (outside click, Esc) with zero JavaScript. Anchor positioning pins it to the trigger in browsers that support it; others center it.") {
+	@Page("Dropdown Menu", "Native Popover API: light dismiss (outside click, Esc) with zero JavaScript. On desktop, anchor positioning pins the menu to its trigger. Below 768px the same markup presents as a bottom sheet — pinned to the visual viewport so page scrolling can't detach it, with a dimmed backdrop and larger touch targets.") {
 		@Section("Example", "") {
 			@components.DropdownTrigger("demo-menu", "btn btn--outline", nil) {
 				Open menu
