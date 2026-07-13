@@ -15,6 +15,10 @@
   color: var(--muted-foreground);
 }
 
+.input:hover:not(:disabled):not(:focus-visible) {
+  border-color: color-mix(in oklab, var(--input), var(--ring) 45%);
+}
+
 .input:focus-visible {
   outline: none;
   border-color: var(--ring);

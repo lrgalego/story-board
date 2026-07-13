@@ -16,6 +16,10 @@
   background-position: right 0.6rem center;
 }
 
+.select:hover:not(:disabled) {
+  border-color: var(--ring);
+}
+
 .select:focus-visible {
   outline: none;
   border-color: var(--ring);

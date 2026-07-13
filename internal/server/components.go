@@ -22,8 +22,8 @@ var demoRenderers = map[string]func(r *http.Request) templ.Component{
 	"field":       static(demos.FieldDemo),
 	"form":        static(demos.FormDemo),
 	"content-editable": func(r *http.Request) templ.Component {
-		content, chars := currentEditableContent()
-		return demos.ContentEditableDemo(content, chars)
+		html, words, chars := currentEditorContent()
+		return demos.EditorDemo(html, words, chars)
 	},
 
 	"layout":    static(demos.LayoutDemo),
@@ -46,6 +46,7 @@ var demoRenderers = map[string]func(r *http.Request) templ.Component{
 	"dropdown":   static(demos.DropdownDemo),
 	"toast":      static(demos.ToastDemo),
 
+	"sidebar": static(demos.SidebarDemo),
 	"tabs": func(r *http.Request) templ.Component {
 		return demos.TabsDemo("account")
 	},

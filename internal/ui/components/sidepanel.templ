@@ -57,7 +57,9 @@ templ SidePanel(p SidePanelProps) {
 					hx-get="/panel/close"
 					hx-target="#panel-root"
 					hx-swap="innerHTML swap:0.25s"
-				>✕</button>
+				>
+					@IconX()
+				</button>
 			</div>
 			<div class="side-panel__content">
 				{ children... }

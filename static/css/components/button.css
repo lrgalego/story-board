@@ -13,16 +13,30 @@
   background: var(--primary);
   color: var(--primary-foreground);
   box-shadow: var(--shadow-sm);
-  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease,
+    scale 0.1s ease, box-shadow 0.15s ease;
   text-decoration: none;
   user-select: none;
 }
 
 .btn:hover { opacity: 0.9; }
 
+.btn:active {
+  scale: 0.97;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring), transparent 60%);
+}
+
 .btn:disabled {
   pointer-events: none;
   opacity: 0.5;
+}
+
+.btn > .icon {
+  font-size: 1em;
 }
 
 .btn--secondary {

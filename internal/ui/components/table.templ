@@ -64,16 +64,6 @@ func sortHref(p SortableHeadProps) string {
 	return p.URL + "?sort=" + p.Column + "&dir=" + dir + p.Extra
 }
 
-func sortIndicator(p SortableHeadProps) string {
-	if p.Sort != p.Column {
-		return "↕"
-	}
-	if p.Dir == "desc" {
-		return "↓"
-	}
-	return "↑"
-}
-
 templ SortableHead(p SortableHeadProps) {
 	<th class="table__head">
 		<a
@@ -85,7 +75,15 @@ templ SortableHead(p SortableHeadProps) {
 			hx-push-url="true"
 		>
 			{ p.Label }
-			<span class="table__sort-indicator" aria-hidden="true">{ sortIndicator(p) }</span>
+			<span class="table__sort-indicator" aria-hidden="true">
+				if p.Sort != p.Column {
+					@IconChevronsUpDown()
+				} else if p.Dir == "desc" {
+					@IconArrowDown()
+				} else {
+					@IconArrowUp()
+				}
+			</span>
 		</a>
 	</th>
 }

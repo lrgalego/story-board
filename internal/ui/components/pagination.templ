@@ -55,21 +55,29 @@ func pageWindow(p PaginationProps) []int {
 
 templ Pagination(p PaginationProps) {
 	<nav class={ ui.Cn("pagination", p.Class) } aria-label="Pagination" { p.Attrs... }>
-		@paginationLink(p, p.Page-1, "‹ Prev", p.Page <= 1, false)
+		@paginationLink(p, p.Page-1, p.Page <= 1, false, templ.Attributes{"aria-label": "Previous page"}) {
+			@IconChevronLeft()
+			<span class="pagination__word">Prev</span>
+		}
 		for _, n := range pageWindow(p) {
 			if n == -1 {
 				<span class="pagination__ellipsis" aria-hidden="true">…</span>
 			} else {
-				@paginationLink(p, n, fmt.Sprint(n), false, n == p.Page)
+				@paginationLink(p, n, false, n == p.Page, nil) {
+					{ fmt.Sprint(n) }
+				}
 			}
 		}
-		@paginationLink(p, p.Page+1, "Next ›", p.Page >= p.TotalPages, false)
+		@paginationLink(p, p.Page+1, p.Page >= p.TotalPages, false, templ.Attributes{"aria-label": "Next page"}) {
+			<span class="pagination__word">Next</span>
+			@IconChevronRight()
+		}
 	</nav>
 }
 
-templ paginationLink(p PaginationProps, page int, label string, disabled, current bool) {
+templ paginationLink(p PaginationProps, page int, disabled, current bool, attrs templ.Attributes) {
 	if disabled {
-		<span class="pagination__link pagination__link--disabled">{ label }</span>
+		<span class="pagination__link pagination__link--disabled">{ children... }</span>
 	} else {
 		<a
 			href={ templ.SafeURL(pageHref(p, page)) }
@@ -83,6 +91,7 @@ templ paginationLink(p PaginationProps, page int, label string, disabled, curren
 			if p.PushURL {
 				hx-push-url="true"
 			}
-		>{ label }</a>
+			{ attrs... }
+		>{ children... }</a>
 	}
 }

@@ -5,6 +5,7 @@ import (
 
 	"github.com/a-h/templ"
 
+	"story-board/internal/ui/components"
 	"story-board/internal/ui/layout"
 )
 
@@ -22,17 +23,19 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, activeSlug, 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 
 	ctx := r.Context()
+	sidebar := shellSidebar(activeSlug, r.URL.Query().Get("q"))
 	if isHX(r) {
 		if err := content.Render(ctx, w); err != nil {
 			return
 		}
-		layout.Sidebar(activeSlug, true).Render(ctx, w)
+		sidebar.OOB = true
+		components.SidebarNav(sidebar).Render(ctx, w)
 		for _, c := range oob {
 			c.Render(ctx, w)
 		}
 		return
 	}
-	layout.Base(title, layout.Shell(activeSlug, content)).Render(ctx, w)
+	layout.Base(title, layout.Shell(sidebar, content)).Render(ctx, w)
 }
 
 // renderFragments writes bare components with no layout — for handlers

@@ -33,8 +33,13 @@ CSS has no build step: edit `static/css/**` and reload.
 - **Table**: sort/pagination as query params, `hx-push-url` deep links.
 - **Tabs / Tab Panel / Accordion**: active/open state recomputed server-side on every click. Tab Panel is responsive: top strip on desktop, floating safe-area-aware bottom menu under 768px.
 - **Dialog / Side Panel / Image Viewer**: server HTML loaded into `#modal-root` / `#panel-root` slots; closing swaps the slot empty (Esc + overlay click included); lightbox prev/next is server-side index.
-- **Content Editable**: syncs on blur/debounced input via `hx-vals="js:…"`; server persists and answers with an OOB status badge.
+- **Editor**: contenteditable with a formatting toolbar; syncs on blur/debounced input via `hx-vals="js:…"`, the server sanitizes to a strict tag whitelist (`internal/sanitize`) and answers with an OOB status bar — formatting survives reloads.
+- **Sidebar**: grouped, filterable nav. The scroll container and filter input sit outside the swap unit, so list re-renders (server-side filtering, OOB active-state updates) never lose scroll or focus; item links `hx-include` the filter so the query survives navigation.
 - **Dropdown**: native Popover API, zero JS; CSS anchor positioning with a centered fallback.
+
+### Visual fundamentals
+
+Every interactive element has hover / focus-visible / active / disabled states; iconography is an inline SVG set (`components/icons.templ`, stroke = currentColor); micro-motion is 120–250ms with `prefers-reduced-motion` honored; numbers use tabular figures where they align (tables, counters); overlays share one elevation language.
 
 ### Adding a component
 

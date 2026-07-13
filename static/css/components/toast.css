@@ -10,29 +10,41 @@
 }
 
 .toast {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow: var(--shadow-lg);
-  animation: toast-in 0.25s ease;
+  overflow: hidden;
+  animation: toast-in 0.3s cubic-bezier(0.21, 1.02, 0.73, 1);
   transition: opacity 0.25s ease, translate 0.25s ease;
 }
 
 @keyframes toast-in {
-  from { opacity: 0; translate: 0 0.5rem; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: 0; translate: 0 0.75rem; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
 }
 
 /* htmx adds htmx-swapping during the swap:delay — this is the exit. */
 .toast.htmx-swapping {
   opacity: 0;
-  translate: 0.5rem 0;
+  translate: 0.75rem 0;
 }
+
+.toast__icon {
+  display: inline-flex;
+  margin-top: 0.1rem;
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+.toast--success .toast__icon { color: var(--success); }
+.toast--destructive .toast__icon { color: var(--destructive); }
 
 .toast__body {
   display: grid;
@@ -44,6 +56,7 @@
 .toast__title {
   font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .toast__description {
@@ -53,28 +66,32 @@
 
 .toast__close {
   color: var(--muted-foreground);
-  font-size: var(--text-xs);
-  padding: 0.15rem;
+  font-size: 0.8rem;
+  padding: 0.2rem;
   border-radius: var(--radius-sm);
   flex-shrink: 0;
+  transition: color 0.12s ease, background-color 0.12s ease;
 }
 
 .toast__close:hover {
   color: var(--foreground);
+  background: var(--accent);
 }
 
-.toast--success {
-  border-color: color-mix(in oklab, var(--success), transparent 50%);
+/* Countdown bar mirrors the auto-dismiss timer (--toast-duration). */
+.toast__countdown {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: color-mix(in oklab, var(--foreground), transparent 75%);
+  animation: toast-countdown var(--toast-duration, 5s) linear forwards;
 }
 
-.toast--success .toast__title {
-  color: var(--success);
-}
+.toast--success .toast__countdown { background: color-mix(in oklab, var(--success), transparent 40%); }
+.toast--destructive .toast__countdown { background: color-mix(in oklab, var(--destructive), transparent 40%); }
 
-.toast--destructive {
-  border-color: color-mix(in oklab, var(--destructive), transparent 50%);
-}
-
-.toast--destructive .toast__title {
-  color: var(--destructive);
+@keyframes toast-countdown {
+  from { width: 100%; }
+  to { width: 0%; }
 }

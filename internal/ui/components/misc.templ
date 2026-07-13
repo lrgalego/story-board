@@ -92,7 +92,9 @@ templ Breadcrumb(crumbs []Crumb, attrs templ.Attributes) {
 						<span class="breadcrumb__current" aria-current="page">{ c.Label }</span>
 					}
 					if i < len(crumbs)-1 {
-						<span class="breadcrumb__separator" aria-hidden="true">/</span>
+						<span class="breadcrumb__separator" aria-hidden="true">
+							@IconChevronRight()
+						</span>
 					}
 				</li>
 			}

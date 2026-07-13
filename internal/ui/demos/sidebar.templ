@@ -1,0 +1,47 @@
+package demos
+
+import "story-board/internal/ui/components"
+
+// DemoSidebarGroups is the fake app nav behind the sidebar demo.
+var DemoSidebarGroups = []components.SidebarGroup{
+	{Label: "Workspace", Items: []components.SidebarItem{
+		{Label: "Dashboard", Href: "#", Active: true},
+		{Label: "Projects", Href: "#"},
+		{Label: "Reports", Href: "#"},
+		{Label: "Activity", Href: "#"},
+	}},
+	{Label: "Content", Items: []components.SidebarItem{
+		{Label: "Pages", Href: "#"},
+		{Label: "Media library", Href: "#"},
+		{Label: "Comments", Href: "#"},
+	}},
+	{Label: "Administration", Items: []components.SidebarItem{
+		{Label: "Members", Href: "#"},
+		{Label: "Billing", Href: "#"},
+		{Label: "Integrations", Href: "#"},
+		{Label: "Settings", Href: "#"},
+	}},
+}
+
+func demoSidebarProps(q string) components.SidebarProps {
+	return components.SidebarProps{
+		ID:        "demo-sb",
+		Groups:    DemoSidebarGroups,
+		Query:     q,
+		FilterURL: "/demos/sidebar",
+	}
+}
+
+templ SidebarNavFragment(q string) {
+	@components.SidebarNav(demoSidebarProps(q))
+}
+
+templ SidebarDemo() {
+	@Page("Sidebar", "Grouped, filterable navigation. The scroll container and the filter input sit outside the swap unit, so re-rendering the list — filtering, or an out-of-band active-state update — never loses scroll position or input focus. Filtering itself is a server round-trip.") {
+		@Section("Example", "Type in the filter — the list is re-rendered by the server on every keystroke (debounced). This storybook's own sidebar is this exact component.") {
+			<div class="sidebar-demo-frame">
+				@components.Sidebar(demoSidebarProps(""))
+			</div>
+		}
+	}
+}

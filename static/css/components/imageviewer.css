@@ -34,6 +34,8 @@
   inset: 0;
   z-index: 60;
   background: color-mix(in oklab, var(--overlay), black 40%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   animation: dialog-fade-in 0.15s ease;
 }
 
@@ -110,14 +112,27 @@
   border-radius: 50%;
   background: oklch(1 0 0 / 0.1);
   color: white;
-  font-size: 1.75rem;
+  font-size: 1.4rem;
   line-height: 1;
   display: grid;
   place-content: center;
+  transition: background-color 0.15s ease, scale 0.1s ease;
 }
 
 .lightbox__nav:hover {
   background: oklch(1 0 0 / 0.25);
+}
+
+.lightbox__nav:active {
+  scale: 0.92;
+}
+
+.lightbox__counter {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  background: oklch(0 0 0 / 0.35);
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
 }
 
 .lightbox__nav--prev { left: 1rem; }

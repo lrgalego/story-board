@@ -1,10 +1,10 @@
 package layout
 
-import "story-board/internal/registry"
+import "story-board/internal/ui/components"
 
-// Shell is the storybook chrome: header with theme toggle, grouped
-// component sidebar, and the main pane htmx swaps demos into.
-templ Shell(activeSlug string, content templ.Component) {
+// Shell is the storybook chrome: header with theme toggle, the library's
+// own Sidebar component, and the main pane htmx swaps demos into.
+templ Shell(sidebar components.SidebarProps, content templ.Component) {
 	<div class="shell">
 		<header class="shell__header">
 			<a href="/" class="shell__brand">story-board</a>
@@ -16,49 +16,19 @@ templ Shell(activeSlug string, content templ.Component) {
 				aria-label="Toggle dark mode"
 				title="Toggle dark mode"
 			>
-				<span class="theme-toggle__icon theme-toggle__icon--light">☀</span>
-				<span class="theme-toggle__icon theme-toggle__icon--dark">☾</span>
+				<span class="theme-toggle__icon theme-toggle__icon--light">
+					@components.IconSun()
+				</span>
+				<span class="theme-toggle__icon theme-toggle__icon--dark">
+					@components.IconMoon()
+				</span>
 			</button>
 		</header>
-		@Sidebar(activeSlug, false)
+		<nav class="shell__sidebar" aria-label="Components">
+			@components.Sidebar(sidebar)
+		</nav>
 		<main id="main" class="shell__main">
 			@content
 		</main>
 	</div>
-}
-
-// Sidebar renders the grouped component nav. With oob set, the rendered
-// nav carries hx-swap-oob so it replaces itself alongside a #main swap —
-// that is how the active item stays server-controlled.
-templ Sidebar(activeSlug string, oob bool) {
-	<nav
-		id="sidebar"
-		class="shell__sidebar"
-		aria-label="Components"
-		if oob {
-			hx-swap-oob="outerHTML"
-		}
-	>
-		for _, group := range registry.Groups() {
-			<div class="sidebar__group">
-				<div class="sidebar__group-label">{ group }</div>
-				<ul role="list">
-					for _, c := range registry.ByGroup(group) {
-						<li>
-							<a
-								href={ templ.SafeURL("/components/" + c.Slug) }
-								class={ "sidebar__link", templ.KV("sidebar__link--active", c.Slug == activeSlug) }
-								hx-get={ "/components/" + c.Slug }
-								hx-target="#main"
-								hx-swap="innerHTML show:window:top"
-								hx-push-url="true"
-							>
-								{ c.Name }
-							</a>
-						</li>
-					}
-				</ul>
-			</div>
-		}
-	</nav>
 }

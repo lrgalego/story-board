@@ -17,7 +17,7 @@ const (
 // ToastProps: with OOB set, any handler can append a Toast to its response
 // and htmx inserts it at the top of #toast-region regardless of what the
 // main swap targets. The toast dismisses itself after DurationSec via an
-// hx-get that returns an empty body.
+// hx-get that returns an empty body; a countdown bar mirrors the timer.
 type ToastProps struct {
 	Variant     ToastVariant
 	Title       string
@@ -35,12 +35,11 @@ func toastClass(p ToastProps) string {
 	return ui.Cn(append(c, p.Class)...)
 }
 
-func toastDismissTrigger(p ToastProps) string {
-	d := p.DurationSec
-	if d <= 0 {
-		d = 5
+func toastDuration(p ToastProps) int {
+	if p.DurationSec <= 0 {
+		return 5
 	}
-	return fmt.Sprintf("load delay:%ds", d)
+	return p.DurationSec
 }
 
 templ Toast(p ToastProps) {
@@ -60,10 +59,21 @@ templ toastBody(p ToastProps) {
 	<div
 		class={ toastClass(p) }
 		role="status"
+		style={ templ.SafeCSS(fmt.Sprintf("--toast-duration: %ds", toastDuration(p))) }
 		hx-get="/toasts/dismiss"
-		hx-trigger={ toastDismissTrigger(p) }
+		hx-trigger={ fmt.Sprintf("load delay:%ds", toastDuration(p)) }
 		hx-swap="outerHTML swap:0.25s"
 	>
+		<span class="toast__icon">
+			switch p.Variant {
+				case ToastSuccess:
+					@IconCheckCircle()
+				case ToastDestructive:
+					@IconAlertTriangle()
+				default:
+					@IconInfo()
+			}
+		</span>
 		<div class="toast__body">
 			if p.Title != "" {
 				<div class="toast__title">{ p.Title }</div>
@@ -79,6 +89,9 @@ templ toastBody(p ToastProps) {
 			hx-get="/toasts/dismiss"
 			hx-target="closest .toast"
 			hx-swap="outerHTML swap:0.25s"
-		>✕</button>
+		>
+			@IconX()
+		</button>
+		<div class="toast__countdown" aria-hidden="true"></div>
 	</div>
 }

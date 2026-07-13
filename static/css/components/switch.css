@@ -17,14 +17,28 @@
   left: 2px;
   width: calc(1.15rem - 4px);
   height: calc(1.15rem - 4px);
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--background);
   box-shadow: var(--shadow-sm);
-  transition: translate 0.15s ease;
+  transition: translate 0.18s cubic-bezier(0.3, 1.3, 0.6, 1), width 0.15s ease;
 }
 
 .dark .switch::before {
   background: var(--foreground);
+}
+
+.switch:hover:not(:checked) {
+  background: color-mix(in oklab, var(--input), var(--muted-foreground) 15%);
+}
+
+.switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring), transparent 60%);
+}
+
+/* Thumb stretches slightly while pressed, like a real switch. */
+.switch:active:not(:disabled)::before {
+  width: calc(1.15rem - 1px);
 }
 
 .switch:checked {

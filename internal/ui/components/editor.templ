@@ -1,0 +1,81 @@
+package components
+
+import "story-board/internal/ui"
+
+// Editor is a rich-text editing surface: formatting toolbar, generous
+// prose typography, and server-synced content. The content div posts its
+// (server-sanitized) HTML on blur and while typing, so formatting
+// survives reloads. Toolbar formatting uses the browser's native
+// execCommand — the one place this library touches inline script; it is
+// selection-local UI state, never application state.
+type EditorProps struct {
+	ID          string
+	ContentHTML string // MUST already be sanitized server-side
+	Placeholder string
+	URL         string // save endpoint; receives form value "content" (HTML)
+	Class       string
+	Attrs       templ.Attributes
+}
+
+templ Editor(p EditorProps) {
+	<div class={ ui.Cn("editor", p.Class) } { p.Attrs... }>
+		<div class="editor__toolbar" role="toolbar" aria-label="Formatting">
+			@editorTool("bold", "Bold") {
+				@IconBold()
+			}
+			@editorTool("italic", "Italic") {
+				@IconItalic()
+			}
+			@editorTool("underline", "Underline") {
+				@IconUnderline()
+			}
+			@editorTool("strikeThrough", "Strikethrough") {
+				@IconStrikethrough()
+			}
+			<div class="editor__toolbar-separator" role="separator"></div>
+			@editorTool("insertUnorderedList", "Bullet list") {
+				@IconList()
+			}
+			@editorTool("insertOrderedList", "Numbered list") {
+				@IconListOrdered()
+			}
+			<div class="editor__toolbar-separator" role="separator"></div>
+			@editorTool("removeFormat", "Clear formatting") {
+				@IconEraser()
+			}
+		</div>
+		<div
+			id={ p.ID }
+			class="editor__content"
+			contenteditable="true"
+			role="textbox"
+			aria-multiline="true"
+			aria-label="Editor"
+			data-placeholder={ p.Placeholder }
+			hx-post={ p.URL }
+			hx-trigger="blur, input delay:1500ms"
+			hx-vals={ "js:{content: document.getElementById('" + p.ID + "').innerHTML}" }
+			hx-swap="none"
+		>
+			@templ.Raw(p.ContentHTML)
+		</div>
+		<div class="editor__footer">
+			{ children... }
+		</div>
+	</div>
+}
+
+// editorTool: onmousedown preventDefault keeps the text selection alive
+// while the button is pressed; execCommand applies the format.
+templ editorTool(cmd, label string) {
+	<button
+		type="button"
+		class="editor__tool"
+		aria-label={ label }
+		title={ label }
+		onmousedown="event.preventDefault()"
+		onclick={ templ.JSUnsafeFuncCall("document.execCommand('" + cmd + "')") }
+	>
+		{ children... }
+	</button>
+}

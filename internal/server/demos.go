@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"story-board/internal/sanitize"
 	"story-board/internal/ui/components"
 	"story-board/internal/ui/demos"
 )
@@ -269,13 +270,18 @@ func (s *Server) handleImageViewer(w http.ResponseWriter, r *http.Request) {
 	}))
 }
 
-// ---------------------------------------------------------------- content editable
+// ---------------------------------------------------------------- editor
 
-// editableContent is the in-memory "persistence" behind the demo.
+// editorContent is the in-memory "persistence" behind the editor demo.
+// Always stored sanitized.
 var (
-	editableMu      sync.RWMutex
-	editableContent = "This note lives on the server. Edit me, click away, then reload the page."
+	editorMu      sync.RWMutex
+	editorContent = "This note lives on the <b>server</b>. Format me with the toolbar, click away, then reload the page — the formatting survives because the server persists sanitized HTML."
 )
+
+func countWords(text string) int {
+	return len(strings.Fields(text))
+}
 
 func (s *Server) handleEditableSave(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
@@ -283,18 +289,21 @@ func (s *Server) handleEditableSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	content := r.PostFormValue("content")
-	if len(content) > 10000 {
-		content = content[:10000]
+	if len(content) > 20000 {
+		content = content[:20000]
 	}
-	editableMu.Lock()
-	editableContent = content
-	editableMu.Unlock()
+	clean := sanitize.HTML(content)
+	editorMu.Lock()
+	editorContent = clean
+	editorMu.Unlock()
 
-	renderFragments(w, r, demos.EditableStatus(len([]rune(content)), true, true))
+	text := sanitize.Text(clean)
+	renderFragments(w, r, demos.EditorStatus(countWords(text), len([]rune(text)), true, true))
 }
 
-func currentEditableContent() (string, int) {
-	editableMu.RLock()
-	defer editableMu.RUnlock()
-	return editableContent, len([]rune(editableContent))
+func currentEditorContent() (html string, words, chars int) {
+	editorMu.RLock()
+	defer editorMu.RUnlock()
+	text := sanitize.Text(editorContent)
+	return editorContent, countWords(text), len([]rune(text))
 }

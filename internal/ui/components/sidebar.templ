@@ -1,0 +1,132 @@
+package components
+
+import (
+	"strings"
+
+	"story-board/internal/ui"
+)
+
+// Sidebar is a filterable, grouped navigation menu. Design notes:
+//
+//   - The scrollable container and the filter input live OUTSIDE the
+//     re-render unit (#<id>-nav), so swapping the list — whether from the
+//     filter round-trip or an OOB active-state update — never loses the
+//     user's scroll position or input focus.
+//   - Filtering is server-side: the input hx-gets FilterURL and the
+//     server re-renders the list. Item links hx-include the filter input
+//     so the query survives navigation.
+
+type SidebarItem struct {
+	Label  string
+	Href   string
+	Active bool
+}
+
+type SidebarGroup struct {
+	Label string
+	Items []SidebarItem
+}
+
+type SidebarProps struct {
+	ID         string // root id; the list re-render unit is <ID>-nav
+	Groups     []SidebarGroup
+	Query      string // current filter text
+	FilterURL  string // endpoint re-rendering the list for ?q=
+	FilterVals string // optional hx-vals JSON added to the filter request
+	Target     string // hx-target for item links, e.g. "#main"
+	PushURL    bool
+	OOB        bool // used by handlers to re-render the list out-of-band
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// FilterGroups returns groups whose items match q (case-insensitive);
+// empty groups are dropped.
+func FilterGroups(groups []SidebarGroup, q string) []SidebarGroup {
+	q = strings.ToLower(strings.TrimSpace(q))
+	if q == "" {
+		return groups
+	}
+	var out []SidebarGroup
+	for _, g := range groups {
+		var items []SidebarItem
+		for _, it := range g.Items {
+			if strings.Contains(strings.ToLower(it.Label), q) {
+				items = append(items, it)
+			}
+		}
+		if len(items) > 0 {
+			out = append(out, SidebarGroup{Label: g.Label, Items: items})
+		}
+	}
+	return out
+}
+
+templ Sidebar(p SidebarProps) {
+	<div class={ ui.Cn("sidebar", p.Class) } { p.Attrs... }>
+		<div class="sidebar__filter">
+			@IconSearch()
+			<input
+				id={ p.ID + "-filter" }
+				class="sidebar__filter-input"
+				type="search"
+				name="q"
+				value={ p.Query }
+				placeholder="Filter…"
+				autocomplete="off"
+				hx-get={ p.FilterURL }
+				hx-target={ "#" + p.ID + "-nav" }
+				hx-swap="outerHTML"
+				hx-trigger="input changed delay:150ms, search"
+				if p.FilterVals != "" {
+					hx-vals={ p.FilterVals }
+				}
+			/>
+		</div>
+		@SidebarNav(p)
+	</div>
+}
+
+// SidebarNav is the swap unit: the grouped, filtered list.
+templ SidebarNav(p SidebarProps) {
+	<div
+		id={ p.ID + "-nav" }
+		class="sidebar__nav"
+		if p.OOB {
+			hx-swap-oob="outerHTML"
+		}
+	>
+		for _, group := range FilterGroups(p.Groups, p.Query) {
+			<div class="sidebar__group">
+				<div class="sidebar__group-label">{ group.Label }</div>
+				<ul role="list">
+					for _, item := range group.Items {
+						<li>
+							<a
+								href={ templ.SafeURL(item.Href) }
+								class={ "sidebar__link", templ.KV("sidebar__link--active", item.Active) }
+								if item.Active {
+									aria-current="page"
+								}
+								hx-get={ item.Href }
+								if p.Target != "" {
+									hx-target={ p.Target }
+								}
+								hx-swap="innerHTML show:window:top"
+								if p.PushURL {
+									hx-push-url="true"
+								}
+								hx-include={ "#" + p.ID + "-filter" }
+							>
+								{ item.Label }
+							</a>
+						</li>
+					}
+				</ul>
+			</div>
+		}
+		if len(FilterGroups(p.Groups, p.Query)) == 0 {
+			<p class="sidebar__empty">No matches for “{ p.Query }”.</p>
+		}
+	</div>
+}

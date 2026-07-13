@@ -8,6 +8,7 @@
   border-collapse: collapse;
   font-size: var(--text-sm);
   caption-side: bottom;
+  font-variant-numeric: tabular-nums;
 }
 
 .table__caption {
@@ -56,5 +57,13 @@
 }
 
 .table__sort-indicator {
-  font-size: 0.75em;
+  display: inline-flex;
+  font-size: 0.8em;
+  opacity: 0.5;
+  transition: opacity 0.12s ease;
+}
+
+.table__sort:hover .table__sort-indicator,
+.table__sort--active .table__sort-indicator {
+  opacity: 1;
 }

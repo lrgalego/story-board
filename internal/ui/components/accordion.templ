@@ -63,7 +63,9 @@ templ Accordion(p AccordionProps) {
 					hx-swap="outerHTML"
 				>
 					{ item.Title }
-					<span class="accordion__chevron" aria-hidden="true">⌄</span>
+					<span class="accordion__chevron" aria-hidden="true">
+						@IconChevronDown()
+					</span>
 				</button>
 				if slices.Contains(p.Open, item.Value) {
 					<div class="accordion__content">

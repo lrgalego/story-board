@@ -27,11 +27,23 @@ func alertClass(p AlertProps) string {
 
 templ Alert(p AlertProps) {
 	<div class={ alertClass(p) } role="alert" { p.Attrs... }>
-		if p.Title != "" {
-			<div class="alert__title">{ p.Title }</div>
-		}
-		<div class="alert__description">
-			{ children... }
+		<span class="alert__icon">
+			switch p.Variant {
+				case AlertDestructive:
+					@IconAlertTriangle()
+				case AlertSuccess:
+					@IconCheckCircle()
+				default:
+					@IconInfo()
+			}
+		</span>
+		<div class="alert__content">
+			if p.Title != "" {
+				<div class="alert__title">{ p.Title }</div>
+			}
+			<div class="alert__description">
+				{ children... }
+			</div>
 		</div>
 	</div>
 }

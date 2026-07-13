@@ -27,6 +27,8 @@
 }
 
 .accordion__chevron {
+  display: inline-flex;
+  font-size: 0.9em;
   transition: rotate 0.2s ease;
   color: var(--muted-foreground);
 }

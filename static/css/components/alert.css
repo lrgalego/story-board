@@ -1,17 +1,32 @@
 .alert {
   width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 0.75rem 1rem;
-  display: grid;
-  gap: 0.25rem;
+  padding: 0.85rem 1rem;
   background: var(--card);
   color: var(--card-foreground);
+}
+
+.alert__icon {
+  display: inline-flex;
+  margin-top: 0.1rem;
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+.alert__content {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
 .alert__title {
   font-weight: 600;
   font-size: var(--text-sm);
+  line-height: 1.3;
 }
 
 .alert__description {
@@ -21,6 +36,11 @@
 
 .alert--destructive {
   border-color: color-mix(in oklab, var(--destructive), transparent 60%);
+  background: color-mix(in oklab, var(--destructive), var(--card) 94%);
+}
+
+.alert--destructive .alert__icon,
+.alert--destructive .alert__title {
   color: var(--destructive);
 }
 
@@ -30,6 +50,11 @@
 
 .alert--success {
   border-color: color-mix(in oklab, var(--success), transparent 60%);
+  background: color-mix(in oklab, var(--success), var(--card) 94%);
+}
+
+.alert--success .alert__icon,
+.alert--success .alert__title {
   color: var(--success);
 }
 

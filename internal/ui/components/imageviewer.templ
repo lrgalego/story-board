@@ -84,7 +84,9 @@ templ ImageLightbox(p ImageLightboxProps) {
 			hx-get="/modal/close"
 			hx-target="#modal-root"
 			hx-swap="innerHTML swap:0.15s"
-		>✕</button>
+		>
+			@IconX()
+		</button>
 		<div class="lightbox__counter">{ fmt.Sprintf("%d / %d", p.Index+1, len(p.Images)) }</div>
 		if p.Index > 0 {
 			<button
@@ -95,7 +97,9 @@ templ ImageLightbox(p ImageLightboxProps) {
 				hx-target="#modal-root"
 				hx-swap="innerHTML"
 				hx-trigger="click, keyup[key=='ArrowLeft'] from:body"
-			>‹</button>
+			>
+				@IconChevronLeft()
+			</button>
 		}
 		if p.Index < len(p.Images)-1 {
 			<button
@@ -106,7 +110,9 @@ templ ImageLightbox(p ImageLightboxProps) {
 				hx-target="#modal-root"
 				hx-swap="innerHTML"
 				hx-trigger="click, keyup[key=='ArrowRight'] from:body"
-			>›</button>
+			>
+				@IconChevronRight()
+			</button>
 		}
 	</div>
 }

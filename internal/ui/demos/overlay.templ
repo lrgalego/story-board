@@ -125,7 +125,8 @@ templ DropdownDemo() {
 	@Page("Dropdown Menu", "Native Popover API: light dismiss (outside click, Esc) with zero JavaScript. Anchor positioning pins it to the trigger in browsers that support it; others center it.") {
 		@Section("Example", "") {
 			@components.DropdownTrigger("demo-menu", "btn btn--outline", nil) {
-				Open menu ▾
+				Open menu
+				@components.IconChevronDown()
 			}
 			@components.DropdownContent(components.DropdownProps{ID: "demo-menu"}) {
 				@components.DropdownLabel() {
@@ -158,42 +159,40 @@ templ ImageViewerDemo() {
 	}
 }
 
-// Content editable
+// Editor
 
-templ ContentEditableDemo(content string, chars int) {
-	@Page("Content Editable", "A contenteditable region that syncs to the server on blur and while typing (debounced). The server persists it (in memory here) and answers with an OOB status badge — reload the page and the content is still there.") {
+templ EditorDemo(contentHTML string, words, chars int) {
+	@Page("Editor", "A rich-text editing surface built on contenteditable. Formatting (toolbar or ⌘B/⌘I/⌘U) is native; the content syncs to the server on blur and while typing, is sanitized to a strict tag whitelist, and survives reloads — try bolding something and refreshing.") {
 		@Section("Notes", "") {
-			@components.Stack(components.StackProps{Gap: 3, Class: "demo-fill"}) {
-				@components.ContentEditable(components.ContentEditableProps{
-					ID:          "demo-editable",
-					Content:     content,
-					Placeholder: "Type something…",
-					URL:         "/demos/editable/save",
-				})
-				@EditableStatus(chars, false, false)
+			@components.Editor(components.EditorProps{
+				ID:          "demo-editor",
+				ContentHTML: contentHTML,
+				Placeholder: "Write something…",
+				URL:         "/demos/editable/save",
+			}) {
+				@EditorStatus(words, chars, false, false)
 			}
 		}
 	}
 }
 
-// EditableStatus is the OOB unit for the save handler.
-templ EditableStatus(chars int, saved, oob bool) {
+// EditorStatus is the OOB unit the save handler re-renders.
+templ EditorStatus(words, chars int, saved, oob bool) {
 	<span
-		id="editable-status"
-		class="editable-status"
+		id="editor-status"
+		class={ "editor-status", templ.KV("editor-status--saved", saved) }
 		if oob {
 			hx-swap-oob="outerHTML"
 		}
 	>
-		if saved {
-			@components.Badge(components.BadgeSuccess, nil) {
+		<span class="editor-status__state">
+			<span class="editor-status__dot"></span>
+			if saved {
 				Saved
+			} else {
+				Ready
 			}
-		} else {
-			@components.Badge(components.BadgeSecondary, nil) {
-				Idle
-			}
-		}
-		<span class="text-muted">{ fmt.Sprintf("%d characters", chars) }</span>
+		</span>
+		<span>{ fmt.Sprintf("%d words · %d characters", words, chars) }</span>
 	</span>
 }

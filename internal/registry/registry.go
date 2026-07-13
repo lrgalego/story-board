@@ -20,7 +20,7 @@ var Components = []Component{
 	{Slug: "switch", Name: "Switch", Group: "Form"},
 	{Slug: "field", Name: "Field", Group: "Form"},
 	{Slug: "form", Name: "Form (OOB validation)", Group: "Form"},
-	{Slug: "content-editable", Name: "Content Editable", Group: "Form"},
+	{Slug: "content-editable", Name: "Editor", Group: "Form"},
 
 	// Layout
 	{Slug: "layout", Name: "Container / Grid / Stack", Group: "Layout"},
@@ -44,6 +44,7 @@ var Components = []Component{
 	{Slug: "toast", Name: "Toast", Group: "Overlay"},
 
 	// Navigation
+	{Slug: "sidebar", Name: "Sidebar", Group: "Navigation"},
 	{Slug: "tabs", Name: "Tabs", Group: "Navigation"},
 	{Slug: "tab-panel", Name: "Tab Panel (responsive)", Group: "Navigation"},
 	{Slug: "accordion", Name: "Accordion", Group: "Navigation"},
