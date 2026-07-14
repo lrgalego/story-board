@@ -124,6 +124,10 @@ templ CheckboxDemo() {
 					@components.Checkbox(components.CheckboxProps{Name: "off", Disabled: true})
 					Disabled
 				}
+				@components.Label(components.LabelProps{}) {
+					@components.Checkbox(components.CheckboxProps{Name: "locked", Checked: true, Disabled: true})
+					Disabled and checked
+				}
 			}
 		}
 	}
@@ -160,6 +164,10 @@ templ SwitchDemo() {
 				@components.Label(components.LabelProps{}) {
 					@components.Switch(components.SwitchProps{Name: "locked", Disabled: true})
 					Disabled
+				}
+				@components.Label(components.LabelProps{}) {
+					@components.Switch(components.SwitchProps{Name: "locked-on", Checked: true, Disabled: true})
+					Disabled and on
 				}
 			}
 		}

@@ -55,5 +55,13 @@
 
 .switch:disabled {
   opacity: 0.5;
-  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.switch:disabled:hover {
+  background: var(--input);
+}
+
+.switch:disabled:checked:hover {
+  background: var(--primary);
 }

@@ -5,10 +5,20 @@
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1;
+  cursor: pointer;
   user-select: none;
 }
 
-.label:has(+ :disabled),
+/* A label whose control is disabled must read as disabled itself:
+   dim the whole row and switch the cursor. Covers controls nested
+   inside the label (:has) and adjacent-sibling layouts. */
+.label:has(:disabled),
 :disabled + .label {
-  opacity: 0.5;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Plain field labels (no nested control) keep the default cursor. */
+.label:not(:has(input, select, textarea, button)) {
+  cursor: unset;
 }
