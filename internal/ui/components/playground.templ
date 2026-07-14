@@ -1,0 +1,136 @@
+package components
+
+import (
+	"fmt"
+	"strings"
+
+	"story-board/internal/ui"
+)
+
+// Playground is the docs' live example unit: a Preview/Code tab pair
+// where the code is an editable snippet the server evaluates. The
+// snippet source is form state that rides every round trip — textarea
+// on the Code tab, hidden input on the Preview tab — so edits survive
+// tab switches and nothing swaps under the cursor while typing.
+type PlaygroundProps struct {
+	ID        string // DOM id and swap target, e.g. "pg-button-variants"
+	ExampleID string // docs example id, e.g. "button/variants"
+	Title     string
+	Note      string
+	Tab       string // "preview" | "code"
+	Src       string // current snippet source
+	Modified  bool   // Src differs from the example default
+	ReadOnly  bool   // curated example: <pre>, no Run/Reset
+	Preview   templ.Component
+	Class     string
+}
+
+func (p PlaygroundProps) srcID() string  { return p.ID + "-src" }
+func (p PlaygroundProps) playURL() string { return "/play/" + p.ExampleID }
+
+func playgroundRows(src string) string {
+	n := strings.Count(src, "\n") + 2
+	if n > 24 {
+		n = 24
+	}
+	if n < 4 {
+		n = 4
+	}
+	return fmt.Sprint(n)
+}
+
+templ Playground(p PlaygroundProps) {
+	<section id={ p.ID } class={ ui.Cn("playground", p.Class) }>
+		if p.Title != "" {
+			<h2 class="playground__title">{ p.Title }</h2>
+		}
+		if p.Note != "" {
+			<p class="playground__note">{ p.Note }</p>
+		}
+		<div class="playground__frame">
+			<header class="playground__bar">
+				<div class="tabs__list" role="tablist">
+					@playgroundTab(p, "preview", "Preview")
+					@playgroundTab(p, "code", "Code")
+				</div>
+				<div class="playground__actions">
+					if p.Tab == "code" && p.ReadOnly {
+						<span class="playground__badge">read-only</span>
+					}
+					if p.Tab == "code" && !p.ReadOnly {
+						if p.Modified {
+							<button
+								type="button"
+								class="btn btn--ghost btn--sm"
+								hx-post={ p.playURL() + "?tab=code&reset=1" }
+								hx-target={ "#" + p.ID }
+								hx-swap="outerHTML"
+							>
+								Reset
+							</button>
+						}
+						<button
+							type="button"
+							class="btn btn--sm"
+							hx-post={ p.playURL() + "?tab=preview" }
+							hx-include={ "#" + p.srcID() }
+							hx-target={ "#" + p.ID }
+							hx-swap="outerHTML"
+						>
+							Run
+						</button>
+					}
+				</div>
+			</header>
+			if p.Tab == "code" {
+				if p.ReadOnly {
+					<pre class="playground__pre"><code>{ p.Src }</code></pre>
+				} else {
+					<textarea
+						id={ p.srcID() }
+						name="src"
+						class="playground__textarea"
+						rows={ playgroundRows(p.Src) }
+						spellcheck="false"
+						autocomplete="off"
+						hx-post={ p.playURL() + "?tab=preview" }
+						hx-trigger="keydown[(ctrlKey||metaKey)&&key=='Enter']"
+						hx-target={ "#" + p.ID }
+						hx-swap="outerHTML"
+					>{ p.Src }</textarea>
+					<p class="playground__hint">Edit the snippet, then Run (⌘/Ctrl + Enter). Reset restores the original.</p>
+				}
+			} else {
+				<input type="hidden" id={ p.srcID() } name="src" value={ p.Src }/>
+				<div class="playground__preview">
+					@p.Preview
+				</div>
+			}
+		</div>
+	</section>
+}
+
+templ playgroundTab(p PlaygroundProps, tab, label string) {
+	<button
+		type="button"
+		role="tab"
+		class={ "tabs__trigger", templ.KV("tabs__trigger--active", p.Tab == tab) }
+		aria-selected={ fmt.Sprint(p.Tab == tab) }
+		hx-post={ p.playURL() + "?tab=" + tab }
+		hx-include={ "#" + p.srcID() }
+		hx-target={ "#" + p.ID }
+		hx-swap="outerHTML"
+	>
+		{ label }
+	</button>
+}
+
+// PlaygroundError renders a snippet evaluation failure in the preview.
+templ PlaygroundError(msg string) {
+	<div class="playground__error" role="alert">
+		<span class="playground__error-icon">
+			@IconAlertTriangle()
+		</span>
+		<pre>{ msg }</pre>
+	</div>
+}

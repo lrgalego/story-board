@@ -27,6 +27,16 @@ templ Section(title, description string) {
 	</section>
 }
 
+// DocsPage renders a component's documentation: intro plus one live
+// playground per example.
+templ DocsPage(title, description string, playgrounds []templ.Component) {
+	@Page(title, description) {
+		for _, pg := range playgrounds {
+			@pg
+		}
+	}
+}
+
 templ Index() {
 	@Page("story-board", "A server-rendered component library built with Go, templ, htmx and vanilla CSS.") {
 		@Section("Getting started", "Pick a component from the sidebar. Every demo is rendered server-side; interactions round-trip through htmx and re-render only the fragments that changed — often via out-of-band swaps.") {

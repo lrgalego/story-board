@@ -19,6 +19,7 @@ func New() *Server {
 	s.mux.HandleFunc("GET /{$}", s.handleIndex)
 	s.mux.HandleFunc("GET /components/{slug}", s.handleComponent)
 	s.mux.HandleFunc("GET /sidebar", s.handleSidebarFilter)
+	s.mux.HandleFunc("POST /play/{slug}/{example}", s.handlePlay)
 	s.mux.HandleFunc("GET /demos/sidebar", s.handleDemoSidebarFilter)
 	s.mux.HandleFunc("POST /theme/toggle", s.handleThemeToggle)
 

@@ -5,6 +5,7 @@ import (
 
 	"github.com/a-h/templ"
 
+	"story-board/internal/docs"
 	"story-board/internal/registry"
 	"story-board/internal/ui/demos"
 )
@@ -64,6 +65,12 @@ func static(c func() templ.Component) func(*http.Request) templ.Component {
 	return func(*http.Request) templ.Component { return c() }
 }
 
+// lookupRegistryName returns the display name for a slug.
+func lookupRegistryName(slug string) (string, bool) {
+	c, ok := registry.Lookup(slug)
+	return c.Name, ok
+}
+
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	s.renderPage(w, r, "", "Components", demos.Index())
 }
@@ -73,6 +80,12 @@ func (s *Server) handleComponent(w http.ResponseWriter, r *http.Request) {
 	c, ok := registry.Lookup(slug)
 	if !ok {
 		s.renderNotFound(w, r)
+		return
+	}
+	// Registered docs (live playground pages) take precedence over the
+	// legacy static demos.
+	if doc, ok := docs.ForComponent(slug); ok {
+		s.renderPage(w, r, slug, c.Name, docsPageFor(r, doc))
 		return
 	}
 	render, ok := demoRenderers[slug]
