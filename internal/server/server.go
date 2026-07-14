@@ -55,7 +55,11 @@ func handleEmpty(w http.ResponseWriter, r *http.Request) {
 
 func cacheStatic(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "max-age=300")
+		// no-cache = revalidate every request, not "don't cache": the
+		// file server answers unchanged files with 304 via Last-Modified,
+		// so this stays fast while never serving stale CSS during
+		// active development.
+		w.Header().Set("Cache-Control", "no-cache")
 		next.ServeHTTP(w, r)
 	})
 }
