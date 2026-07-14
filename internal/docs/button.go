@@ -76,7 +76,8 @@ var _ = register(ComponentDoc{
 		{
 			ID:    "button/disabled",
 			Title: "Disabled",
-			Src: `@components.Stack(components.StackProps{Row: true, Gap: 3}) {
+			Src: `// Disabled buttons drop pointer events and dim to 50%.
+@components.Stack(components.StackProps{Row: true, Gap: 3}) {
 	@components.Button(components.ButtonProps{Disabled: true}) {
 		Disabled
 	}

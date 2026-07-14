@@ -14,8 +14,40 @@ import (
 
 // readOnlyPreviews supplies curated previews for examples whose snippet
 // cannot be evaluated (forms, handler-computed state, templ.Component
-// fields). Keyed by example ID.
-var readOnlyPreviews = map[string]func(r *http.Request) templ.Component{}
+// fields). Keyed by example ID. The previews reuse the same demo
+// fragments the /demos/* endpoints render, so they are fully live.
+// Populated in init to break the readOnlyPreviews → buildPlayground →
+// renderSnippet initialization cycle (the nested playground preview).
+var readOnlyPreviews map[string]func(r *http.Request) templ.Component
+
+func init() {
+	readOnlyPreviews = map[string]func(r *http.Request) templ.Component{
+		"table/interactive": func(r *http.Request) templ.Component {
+			return demos.TableDemoFragment(tableState(r))
+		},
+		"accordion/basic": func(r *http.Request) templ.Component {
+			return demos.AccordionFragment(nil)
+		},
+		"form/oob": func(r *http.Request) templ.Component {
+			return demos.SignupCard()
+		},
+		"content-editable/editor": func(r *http.Request) templ.Component {
+			html, words, chars := currentEditorContent()
+			return demos.EditorPreview(html, words, chars)
+		},
+		"dialog/content": func(r *http.Request) templ.Component {
+			return demos.DialogContentPreview()
+		},
+		// A playground inside a playground: the meta page's preview is
+		// the button page's first example, fully functional.
+		"playground/registering": func(r *http.Request) templ.Component {
+			if ex, ok := docs.Lookup("button/variants"); ok {
+				return components.Playground(buildPlayground(r, ex, ex.Src, "preview"))
+			}
+			return components.PlaygroundError("button/variants example not found")
+		},
+	}
+}
 
 // buildPlayground assembles one playground fragment: evaluates the
 // snippet (or fetches the curated preview) when the preview tab is

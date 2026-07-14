@@ -6,45 +6,9 @@ import (
 	"story-board/internal/ui/components"
 )
 
-// Toast
-
-templ ToastDemo() {
-	@Page("Toast", "Toasts arrive as out-of-band swaps: the trigger posts with hx-swap=\"none\" and the response body is only the toast, which htmx inserts into the fixed #toast-region. They self-dismiss after five seconds via a delayed hx-get.") {
-		@Section("Trigger from the server", "") {
-			@components.Stack(components.StackProps{Row: true, Wrap: true, Gap: 3}) {
-				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
-					"hx-post": "/demos/toast/trigger", "hx-vals": `{"variant":""}`, "hx-swap": "none",
-				}}) {
-					Default toast
-				}
-				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
-					"hx-post": "/demos/toast/trigger", "hx-vals": `{"variant":"success"}`, "hx-swap": "none",
-				}}) {
-					Success toast
-				}
-				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
-					"hx-post": "/demos/toast/trigger", "hx-vals": `{"variant":"destructive"}`, "hx-swap": "none",
-				}}) {
-					Destructive toast
-				}
-			}
-		}
-	}
-}
-
-// Dialog
-
-templ DialogDemo() {
-	@Page("Dialog / Modal", "The dialog is server-rendered HTML loaded into the #modal-root slot. Closing swaps the slot empty (Esc and overlay click included). This one contains a form that validates via OOB inside the modal; a valid submit closes it OOB and fires a toast.") {
-		@Section("Example", "") {
-			@components.Button(components.ButtonProps{Attrs: templ.Attributes{
-				"hx-get": "/demos/dialog/example", "hx-target": "#modal-root", "hx-swap": "innerHTML",
-			}}) {
-				Open dialog
-			}
-		}
-	}
-}
+// Fragments serving the /demos/* endpoints and the docs playground's
+// read-only previews. The static demo pages that once lived here are
+// superseded by internal/docs.
 
 // DialogNameField is shared by the dialog's initial render and the submit
 // handler's OOB error re-render.
@@ -54,6 +18,8 @@ templ DialogNameField(value, errMsg string, oob bool) {
 	}
 }
 
+// DialogExample is what GET /demos/dialog/example loads into #modal-root.
+// Mirrored in internal/docs/overlay.go (dialog/content) — keep in sync.
 templ DialogExample() {
 	@components.Dialog(components.DialogProps{Title: "New project", Description: "Give the project a name. Validation happens server-side, inside the modal, via OOB."}) {
 		<form hx-post="/demos/dialog/submit" hx-swap="none">
@@ -77,27 +43,18 @@ templ CloseModalOOB() {
 	<div id="modal-root" hx-swap-oob="innerHTML"></div>
 }
 
-// Side panel
-
-templ SidePanelDemo() {
-	@Page("Side Panel", "A sheet/drawer loaded into the #panel-root slot, sliding from either edge. Closing (button, overlay, Esc) swaps the slot empty; the swap delay lets the slide-out transition play.") {
-		@Section("Example", "") {
-			@components.Stack(components.StackProps{Row: true, Gap: 3}) {
-				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
-					"hx-get": "/demos/panel/example?side=right", "hx-target": "#panel-root", "hx-swap": "innerHTML",
-				}}) {
-					Open right
-				}
-				@components.Button(components.ButtonProps{Variant: components.ButtonOutline, Attrs: templ.Attributes{
-					"hx-get": "/demos/panel/example?side=left", "hx-target": "#panel-root", "hx-swap": "innerHTML",
-				}}) {
-					Open left
-				}
-			}
-		}
+// DialogContentPreview is the docs preview for the read-only dialog
+// content example: the live trigger, since overlays can't render inline.
+templ DialogContentPreview() {
+	@components.Button(components.ButtonProps{Attrs: templ.Attributes{
+		"hx-get": "/demos/dialog/example", "hx-target": "#modal-root", "hx-swap": "innerHTML",
+	}}) {
+		Open this dialog
 	}
+	<p class="text-muted">The code tab shows what the endpoint renders into #modal-root.</p>
 }
 
+// PanelExample is what GET /demos/panel/example loads into #panel-root.
 templ PanelExample(side string) {
 	@components.SidePanel(components.SidePanelProps{Title: "Notification settings", Description: "Server-rendered panel content.", Side: side}) {
 		@components.Stack(components.StackProps{Gap: 4}) {
@@ -119,60 +76,16 @@ templ PanelExample(side string) {
 	}
 }
 
-// Dropdown
-
-templ DropdownDemo() {
-	@Page("Dropdown Menu", "Native Popover API: light dismiss (outside click, Esc) with zero JavaScript. On desktop, anchor positioning pins the menu to its trigger. Below 768px the same markup presents as a bottom sheet — pinned to the visual viewport so page scrolling can't detach it, with a dimmed backdrop and larger touch targets.") {
-		@Section("Example", "") {
-			@components.DropdownTrigger("demo-menu", "btn btn--outline", nil) {
-				Open menu
-				@components.IconChevronDown()
-			}
-			@components.DropdownContent(components.DropdownProps{ID: "demo-menu"}) {
-				@components.DropdownLabel() {
-					My account
-				}
-				@components.DropdownItem(nil) {
-					Profile
-				}
-				@components.DropdownItem(nil) {
-					Billing
-				}
-				@components.DropdownSeparator()
-				@components.DropdownItem(templ.Attributes{
-					"hx-post": "/demos/toast/trigger", "hx-vals": `{"variant":"","title":"Logged out"}`, "hx-swap": "none",
-				}) {
-					Log out (fires a toast)
-				}
-			}
-		}
-	}
-}
-
-// Image viewer
-
-templ ImageViewerDemo() {
-	@Page("Image Viewer", "Click a thumbnail to open the lightbox in #modal-root. Prev/next (buttons or arrow keys) are hx-gets — the current index is server state.") {
-		@Section("Gallery", "") {
-			@components.ImageThumbs(components.ImageThumbsProps{Images: ViewerImages, URL: "/demos/viewer"})
-		}
-	}
-}
-
-// Editor
-
-templ EditorDemo(contentHTML string, words, chars int) {
-	@Page("Editor", "A rich-text editing surface built on contenteditable. Formatting (toolbar or ⌘B/⌘I/⌘U) is native; the content syncs to the server on blur and while typing, is sanitized to a strict tag whitelist, and survives reloads — try bolding something and refreshing.") {
-		@Section("Notes", "") {
-			@components.Editor(components.EditorProps{
-				ID:          "demo-editor",
-				ContentHTML: contentHTML,
-				Placeholder: "Write something…",
-				URL:         "/demos/editable/save",
-			}) {
-				@EditorStatus(words, chars, false, false)
-			}
-		}
+// EditorPreview is the docs preview for the editor example.
+// Mirrored in internal/docs/data_display.go — keep in sync.
+templ EditorPreview(contentHTML string, words, chars int) {
+	@components.Editor(components.EditorProps{
+		ID:          "demo-editor",
+		ContentHTML: contentHTML,
+		Placeholder: "Write something…",
+		URL:         "/demos/editable/save",
+	}) {
+		@EditorStatus(words, chars, false, false)
 	}
 }
 

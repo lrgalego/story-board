@@ -2,7 +2,7 @@
 
 A server-rendered component library built with **Go (std `net/http`)**, **[templ](https://templ.guide)**, **htmx** and **vanilla CSS** — inspired by shadcn/ui.
 
-Run it and you get a storybook-style index: pick a component in the sidebar, see it live with examples. Every interaction is server-driven; htmx re-renders only the fragments that change, often via out-of-band (OOB) swaps.
+Run it and you get a storybook-style index with **live, editable documentation**: every example is a Preview/Code tab pair — the Code tab holds a commented templ snippet you can edit and Run, and the server parses, whitelist-evaluates and re-renders it. Every interaction is server-driven; htmx re-renders only the fragments that change, often via out-of-band (OOB) swaps.
 
 ## Quick start
 
@@ -24,7 +24,9 @@ CSS has no build step: edit `static/css/**` and reload.
 | Dark mode | `internal/theme` + cookie | Middleware reads the `theme` cookie into ctx; `<html class="dark">` is rendered server-side (no flash). Toggle = `hx-post /theme/toggle` → `HX-Refresh: true` |
 | Rendering | `internal/server/render.go` | `HX-Request` header → bare fragment (+ OOB sidebar re-render); direct navigation → full document. `Vary: HX-Request` always |
 | Catalog | `internal/registry` | Ordered slug/name/group list driving the sidebar, routing and demo dispatch |
-| Demos | `internal/ui/demos` + `internal/server/demos.go` | Handlers own all state (query params, in-memory stores) and answer with fragments/OOB |
+| Docs | `internal/docs` | Pure-data example registry: `{ID, Title, Note, Src, ReadOnly}` per example, one file per component |
+| Playground | `internal/play` + `components/playground.templ` | Snippet evaluator (block scanner + `go/parser` args + reflection over a whitelisted component registry) behind `POST /play/{slug}/{example}`; snippet source rides round trips as form state |
+| Demos | `internal/ui/demos` + `internal/server/demos.go` | Handlers own all state (query params, in-memory stores) and answer with fragments/OOB; fragments double as the docs' read-only previews |
 
 ### Server-state + OOB patterns proven by the demos
 
@@ -45,7 +47,8 @@ Every interactive element has hover / focus-visible / active / disabled states; 
 
 1. `internal/ui/components/<name>.templ` — props struct + templ.
 2. `static/css/components/<name>.css` + one `@import` line in `static/css/app.css`.
-3. Demo page in `internal/ui/demos/`, entry in `internal/registry/registry.go`, renderer in `internal/server/components.go` (plus handlers in `demos.go` if it has server state).
+3. Entry in `internal/registry/registry.go` (sidebar + routing) and in `internal/play/registry.go` (playground whitelist; add its consts/types too).
+4. Docs in `internal/docs/<name>.go` — commented snippets per example; `go test ./internal/play` renders every editable snippet, so API drift fails CI. Mark examples `ReadOnly` (with a curated preview in `internal/server/play.go`) when they need forms or handler state.
 
 ## Make targets
 

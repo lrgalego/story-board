@@ -60,26 +60,23 @@ templ SignupTermsField(v SignupValues, e SignupErrors, oob bool) {
 	}
 }
 
-templ FormDemo() {
-	@Page("Form with OOB validation", "The form posts with hx-swap=\"none\"; the server answers only with hx-swap-oob Field fragments. Submit it empty: the invalid fields re-render in place — including their typed values — and nothing else on the page moves.") {
-		@Section("Sign up", "") {
-			@components.Card("demo-card", nil) {
-				@components.CardContent() {
-					<form hx-post="/demos/form/submit" hx-swap="none" novalidate>
-						@components.Stack(components.StackProps{Gap: 4}) {
-							@SignupNameField(SignupValues{}, SignupErrors{}, false)
-							@SignupEmailField(SignupValues{}, SignupErrors{}, false)
-							@SignupPlanField(SignupValues{}, SignupErrors{}, false)
-							@SignupTermsField(SignupValues{}, SignupErrors{}, false)
-							@components.Stack(components.StackProps{Row: true, Justify: "end"}) {
-								@components.Button(components.ButtonProps{Type: "submit"}) {
-									Create account
-								}
-							}
+// SignupCard is the live form preview, shared by the docs playground.
+templ SignupCard() {
+	@components.Card("demo-card", nil) {
+		@components.CardContent() {
+			<form hx-post="/demos/form/submit" hx-swap="none" novalidate>
+				@components.Stack(components.StackProps{Gap: 4}) {
+					@SignupNameField(SignupValues{}, SignupErrors{}, false)
+					@SignupEmailField(SignupValues{}, SignupErrors{}, false)
+					@SignupPlanField(SignupValues{}, SignupErrors{}, false)
+					@SignupTermsField(SignupValues{}, SignupErrors{}, false)
+					@components.Stack(components.StackProps{Row: true, Justify: "end"}) {
+						@components.Button(components.ButtonProps{Type: "submit"}) {
+							Create account
 						}
-					</form>
+					}
 				}
-			}
+			</form>
 		}
 	}
 }

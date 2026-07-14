@@ -123,17 +123,3 @@ templ AccordionDemo(open []string) {
 		}
 	}
 }
-
-// Pagination (standalone demo reuses the table endpoint state model)
-
-templ PaginationDemo() {
-	@Page("Pagination", "Windowed page links; every link is an hx-get with ?page=n. See the Table demo for pagination wired to real data.") {
-		@Section("Static examples", "") {
-			@components.Stack(components.StackProps{Gap: 4}) {
-				@components.Pagination(components.PaginationProps{Page: 1, TotalPages: 5, URL: "/demos/table", Target: "#table-demo"})
-				@components.Pagination(components.PaginationProps{Page: 6, TotalPages: 12, URL: "/demos/table", Target: "#table-demo"})
-				@components.Pagination(components.PaginationProps{Page: 12, TotalPages: 12, URL: "/demos/table", Target: "#table-demo"})
-			}
-		}
-	}
-}

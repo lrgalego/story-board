@@ -39,12 +39,13 @@ templ DocsPage(title, description string, playgrounds []templ.Component) {
 
 templ Index() {
 	@Page("story-board", "A server-rendered component library built with Go, templ, htmx and vanilla CSS.") {
-		@Section("Getting started", "Pick a component from the sidebar. Every demo is rendered server-side; interactions round-trip through htmx and re-render only the fragments that changed — often via out-of-band swaps.") {
+		@Section("Getting started", "Pick a component from the sidebar. Every example is live documentation: the Preview tab shows the rendered component, the Code tab shows the exact templ code that produces it — edit it and Run to experiment.") {
 			<ul class="demo__list">
 				<li>State lives on the server: active tabs, open accordions, sort order, form errors.</li>
 				<li>Out-of-band swaps update toasts, form fields and the sidebar without touching the rest of the page.</li>
 				<li>Light and dark theme is a server-set cookie — no flash, no client JS.</li>
 				<li>Styling is plain CSS: one base file with design tokens, one file per component, no build step.</li>
+				<li>Snippets you edit are parsed and whitelist-evaluated server-side — see the Playground page for how it works.</li>
 			</ul>
 		}
 	}

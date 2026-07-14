@@ -18,6 +18,7 @@ var Components = []Component{
 	{Slug: "checkbox", Name: "Checkbox", Group: "Form"},
 	{Slug: "radio-group", Name: "Radio Group", Group: "Form"},
 	{Slug: "switch", Name: "Switch", Group: "Form"},
+	{Slug: "label", Name: "Label", Group: "Form"},
 	{Slug: "field", Name: "Field", Group: "Form"},
 	{Slug: "form", Name: "Form (OOB validation)", Group: "Form"},
 	{Slug: "content-editable", Name: "Editor", Group: "Form"},
@@ -35,6 +36,7 @@ var Components = []Component{
 	{Slug: "skeleton", Name: "Skeleton", Group: "Display"},
 	{Slug: "progress", Name: "Progress", Group: "Display"},
 	{Slug: "breadcrumb", Name: "Breadcrumb", Group: "Display"},
+	{Slug: "icons", Name: "Icons", Group: "Display"},
 	{Slug: "image-viewer", Name: "Image Viewer", Group: "Display"},
 
 	// Overlay
@@ -45,6 +47,7 @@ var Components = []Component{
 
 	// Navigation
 	{Slug: "sidebar", Name: "Sidebar", Group: "Navigation"},
+	{Slug: "playground", Name: "Playground", Group: "Navigation"},
 	{Slug: "tabs", Name: "Tabs", Group: "Navigation"},
 	{Slug: "tab-panel", Name: "Tab Panel (responsive)", Group: "Navigation"},
 	{Slug: "accordion", Name: "Accordion", Group: "Navigation"},
