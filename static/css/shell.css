@@ -23,7 +23,14 @@
   background: color-mix(in oklab, var(--background), transparent 12%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  z-index: 10;
+  z-index: 40;
+  height: 3.3rem;
+}
+
+.shell__header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .shell__brand {
@@ -31,6 +38,56 @@
   font-size: var(--text-lg);
   letter-spacing: -0.025em;
   text-decoration: none;
+}
+
+/* Mobile nav toggle (hamburger <-> X). Hidden on desktop. The checkbox
+   it drives (#nav-open) lives inside the sidebar's OOB swap unit, so
+   selecting an item re-renders it unchecked and the menu closes. */
+
+.shell__nav-state {
+  display: none;
+}
+
+.shell__nav-toggle {
+  display: none;
+  position: relative;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--foreground);
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.shell__nav-toggle:active {
+  background: var(--accent);
+}
+
+.shell__nav-toggle-icon {
+  position: absolute;
+  display: inline-flex;
+  transition: opacity 0.2s ease, rotate 0.25s ease, scale 0.2s ease;
+}
+
+.shell__nav-toggle-icon--close {
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.5;
+}
+
+.shell:has(.shell__nav-state:checked) .shell__nav-toggle-icon--menu {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.5;
+}
+
+.shell:has(.shell__nav-state:checked) .shell__nav-toggle-icon--close {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
 }
 
 /* Theme toggle: sun and moon cross-fade + rotate on theme change. */
@@ -82,27 +139,27 @@
 }
 
 /* Sidebar container: THE scroll container. It is never swapped by htmx
-   (only the .sidebar__nav inside it is), so scroll position survives
+   (only #sb-shell inside it is), so scroll position survives
    navigation and filtering. */
 
 .shell__sidebar {
   grid-area: sidebar;
   border-right: 1px solid var(--border);
-  padding: 1rem 0.75rem 2rem;
+  padding: 0 0.75rem 2rem;
   overflow-y: auto;
   position: sticky;
   top: 3.3rem;
   height: calc(100dvh - 3.3rem);
 }
 
-/* Keep the filter reachable while scrolled. */
+/* The sticky filter owns the sidebar's top spacing with an OPAQUE
+   background, so scrolled items can never peek out around it. */
 .shell__sidebar .sidebar__filter {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--background);
-  padding-bottom: 0.25rem;
-  margin-bottom: 0.25rem;
+  padding: 1rem 0 0.6rem;
 }
 
 .shell__main {
@@ -115,18 +172,46 @@
   .shell {
     grid-template-areas:
       "header"
-      "sidebar"
       "main";
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
   }
 
+  .shell__nav-toggle {
+    display: inline-flex;
+  }
+
+  /* Hidden by default; the checked nav-state turns it into a
+     fullscreen overlay below the header. */
   .shell__sidebar {
-    position: static;
+    display: none;
+  }
+
+  .shell:has(.shell__nav-state:checked) .shell__sidebar {
+    display: block;
+    position: fixed;
+    top: 3.3rem;
+    left: 0;
+    right: 0;
+    bottom: 0;
     height: auto;
-    max-height: 15rem;
+    z-index: 30;
+    background: var(--background);
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    padding: 0 1rem calc(1.5rem + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    animation: shell-nav-in 0.2s ease;
+  }
+
+  @keyframes shell-nav-in {
+    from { opacity: 0; translate: 0 -0.5rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  /* Roomier touch targets in the fullscreen menu. */
+  .shell:has(.shell__nav-state:checked) .sidebar__link {
+    padding: 0.55rem 0.6rem;
+    font-size: var(--text-base);
   }
 
   .shell__main {

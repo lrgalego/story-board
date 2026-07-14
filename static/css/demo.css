@@ -92,14 +92,16 @@
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 0.75rem;
+  padding: 0 0.75rem 0.75rem;
   background: var(--background);
 }
 
+/* Same rule as the shell: the sticky filter owns the top spacing with
+   an opaque background so scrolled items never peek around it. */
 .sidebar-demo-frame .sidebar__filter {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--background);
-  padding-bottom: 0.25rem;
+  padding: 0.75rem 0 0.5rem;
 }

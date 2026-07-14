@@ -5,7 +5,6 @@ import (
 
 	"github.com/a-h/templ"
 
-	"story-board/internal/ui/components"
 	"story-board/internal/ui/layout"
 )
 
@@ -28,8 +27,10 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, activeSlug, 
 		if err := content.Render(ctx, w); err != nil {
 			return
 		}
-		sidebar.OOB = true
-		components.SidebarNav(sidebar).Render(ctx, w)
+		// Swap the whole shell-sidebar wrapper: updates the active item
+		// AND resets the mobile nav-open checkbox so the fullscreen menu
+		// closes after selection.
+		layout.ShellSidebar(sidebar, true).Render(ctx, w)
 		for _, c := range oob {
 			c.Render(ctx, w)
 		}

@@ -2,12 +2,25 @@ package layout
 
 import "story-board/internal/ui/components"
 
-// Shell is the storybook chrome: header with theme toggle, the library's
-// own Sidebar component, and the main pane htmx swaps demos into.
+// Shell is the storybook chrome: header with nav toggle + theme toggle,
+// the library's own Sidebar component, and the main pane htmx swaps
+// demos into.
 templ Shell(sidebar components.SidebarProps, content templ.Component) {
 	<div class="shell">
 		<header class="shell__header">
-			<a href="/" class="shell__brand">story-board</a>
+			<div class="shell__header-left">
+				// The hamburger toggles the hidden checkbox inside the
+				// sidebar (mobile only): pure CSS open/close, no JS.
+				<label for="nav-open" class="shell__nav-toggle" aria-label="Toggle navigation">
+					<span class="shell__nav-toggle-icon shell__nav-toggle-icon--menu">
+						@components.IconMenu()
+					</span>
+					<span class="shell__nav-toggle-icon shell__nav-toggle-icon--close">
+						@components.IconX()
+					</span>
+				</label>
+				<a href="/" class="shell__brand">story-board</a>
+			</div>
 			<button
 				type="button"
 				class="theme-toggle"
@@ -25,10 +38,28 @@ templ Shell(sidebar components.SidebarProps, content templ.Component) {
 			</button>
 		</header>
 		<nav class="shell__sidebar" aria-label="Components">
-			@components.Sidebar(sidebar)
+			@ShellSidebar(sidebar, false)
 		</nav>
 		<main id="main" class="shell__main">
 			@content
 		</main>
+	</div>
+}
+
+// ShellSidebar wraps the Sidebar component together with the mobile
+// open/close checkbox. This whole wrapper is the OOB re-render unit for
+// navigation: replacing it swaps in a fresh (unchecked) checkbox, so on
+// mobile the fullscreen menu closes itself after an item is selected —
+// open/close state collapses through the server round-trip, no JS.
+templ ShellSidebar(p components.SidebarProps, oob bool) {
+	<div
+		id="sb-shell"
+		class="shell__sidebar-content"
+		if oob {
+			hx-swap-oob="outerHTML"
+		}
+	>
+		<input type="checkbox" id="nav-open" class="shell__nav-state" aria-hidden="true" tabindex="-1"/>
+		@components.Sidebar(p)
 	</div>
 }
