@@ -25,6 +25,7 @@ var Components = []Component{
 
 	// Layout
 	{Slug: "layout", Name: "Container / Grid / Stack", Group: "Layout"},
+	{Slug: "board", Name: "Board", Group: "Layout"},
 	{Slug: "card", Name: "Card", Group: "Layout"},
 	{Slug: "separator", Name: "Separator", Group: "Layout"},
 

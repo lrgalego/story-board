@@ -1,0 +1,65 @@
+package components
+
+import (
+	"fmt"
+
+	"story-board/internal/ui"
+)
+
+// Board is the third member of the responsive family (with TabPanel and
+// Dropdown): one server-rendered markup, CSS decides the presentation.
+// Desktop: fixed-width horizontally-scrolling lanes with internal
+// vertical scroll. Mobile: a single-column stack where each column is a
+// collapsible card group.
+//
+// Collapse is local UI state (like the shell nav): a hidden checkbox per
+// column, toggled by the header label — instant, zero JS, no round trip.
+// Ticket movement is app logic: put hx-* attributes on BoardTicket.
+
+templ Board(class string, attrs templ.Attributes) {
+	<div class={ ui.Cn("board", class) } { attrs... }>
+		{ children... }
+	</div>
+}
+
+type BoardColumnProps struct {
+	ID        string // required: pairs the collapse checkbox and label
+	Title     string
+	Count     int  // header count badge; hidden when 0
+	Collapsed bool // mobile initial state; zero value = open
+	Class     string
+	Attrs     templ.Attributes
+}
+
+templ BoardColumn(p BoardColumnProps) {
+	<section class={ ui.Cn("board__column", p.Class) } { p.Attrs... }>
+		<input
+			type="checkbox"
+			id={ p.ID + "-toggle" }
+			class="board__toggle"
+			checked?={ !p.Collapsed }
+			aria-hidden="true"
+			tabindex="-1"
+		/>
+		<header class="board__column-header">
+			<label for={ p.ID + "-toggle" } class="board__column-label">
+				<span class="board__column-title">{ p.Title }</span>
+				if p.Count > 0 {
+					<span class="board__column-count">{ fmt.Sprint(p.Count) }</span>
+				}
+				<span class="board__column-chevron" aria-hidden="true">
+					@IconChevronDown()
+				</span>
+			</label>
+		</header>
+		<div class="board__column-body">
+			{ children... }
+		</div>
+	</section>
+}
+
+templ BoardTicket(attrs templ.Attributes) {
+	<article class="board__ticket" { attrs... }>
+		{ children... }
+	</article>
+}

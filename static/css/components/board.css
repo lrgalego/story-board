@@ -1,0 +1,171 @@
+/* Board: kanban-style lanes on desktop, collapsible card groups on
+   mobile. One markup, media queries decide — see tabpanel.css and
+   dropdown.css for the same philosophy. */
+
+.board {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+}
+
+.board__column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--muted), transparent 45%);
+}
+
+.board__toggle {
+  display: none;
+}
+
+.board__column-header {
+  flex-shrink: 0;
+  padding: 0.6rem 0.85rem;
+}
+
+.board__column-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  user-select: none;
+}
+
+.board__column-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground), transparent 88%);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.board__column-chevron {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 0.9em;
+  transition: rotate 0.2s ease;
+}
+
+.board__column-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0 0.6rem 0.6rem;
+  min-height: 0;
+}
+
+/* Ticket */
+
+.board__ticket {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: 0.7rem 0.8rem;
+  font-size: var(--text-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, translate 0.15s ease;
+}
+
+@media (hover: hover) {
+  .board__ticket:hover {
+    border-color: color-mix(in oklab, var(--border), var(--ring) 50%);
+    box-shadow: var(--shadow-md);
+    translate: 0 -1px;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Desktop: horizontally scrolling fixed-width lanes                  */
+/* ---------------------------------------------------------------- */
+
+@media (min-width: 768px) {
+  .board {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.5rem; /* room for the scrollbar */
+    align-items: flex-start;
+  }
+
+  .board__column {
+    flex: 0 0 18rem;
+    max-height: min(70dvh, 34rem);
+    scroll-snap-align: start;
+  }
+
+  /* Collapsing is a mobile affordance: neutralize the label and keep
+     the body visible whatever the checkbox says (a column collapsed on
+     mobile must not vanish after rotating to landscape). */
+  .board__column-label {
+    pointer-events: none;
+  }
+
+  .board__column-chevron {
+    display: none;
+  }
+
+  .board__column-body {
+    display: flex !important;
+    overflow-y: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Mobile: stacked collapsible card groups                            */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .board {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* Roomy tap target */
+  .board__column-header {
+    padding: 0;
+  }
+
+  .board__column-label {
+    padding: 0.8rem 0.85rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .board__column-label:active {
+    background: color-mix(in oklab, var(--accent), transparent 40%);
+    border-radius: var(--radius-lg);
+  }
+
+  .board__column-body {
+    display: none;
+  }
+
+  .board__toggle:checked ~ .board__column-body {
+    display: flex;
+    animation: board-body-in 0.2s ease;
+  }
+
+  .board__toggle:checked ~ .board__column-header .board__column-chevron {
+    rotate: 180deg;
+  }
+
+  @keyframes board-body-in {
+    from { opacity: 0; translate: 0 -0.25rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}

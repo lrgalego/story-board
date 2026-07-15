@@ -80,6 +80,14 @@ var Registry = map[string]Entry{
 			return withChildren(components.Card(a[0].(string), a[1].(templ.Attributes)), ch)
 		},
 	},
+	"Board": {
+		Kind: KindPositional, ArgTypes: []reflect.Type{stringT, attrsT},
+		Render: func(a []any, ch templ.Component) templ.Component {
+			return withChildren(components.Board(a[0].(string), a[1].(templ.Attributes)), ch)
+		},
+	},
+	"BoardColumn": propsEntry(components.BoardColumn),
+	"BoardTicket": attrsOnly(components.BoardTicket),
 	"CardHeader":      noArgs(components.CardHeader),
 	"CardTitle":       noArgs(components.CardTitle),
 	"CardDescription": noArgs(components.CardDescription),
@@ -209,6 +217,7 @@ var Types = map[string]reflect.Type{
 	"components.AvatarProps":       reflect.TypeOf(components.AvatarProps{}),
 	"components.ProgressProps":     reflect.TypeOf(components.ProgressProps{}),
 	"components.Crumb":             reflect.TypeOf(components.Crumb{}),
+	"components.BoardColumnProps":  reflect.TypeOf(components.BoardColumnProps{}),
 	"components.GridProps":         reflect.TypeOf(components.GridProps{}),
 	"components.StackProps":        reflect.TypeOf(components.StackProps{}),
 	"components.Tab":               reflect.TypeOf(components.Tab{}),
