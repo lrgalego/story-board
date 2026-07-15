@@ -50,6 +50,22 @@ Every interactive element has hover / focus-visible / active / disabled states; 
 3. Entry in `internal/registry/registry.go` (sidebar + routing) and in `internal/play/registry.go` (playground whitelist; add its consts/types too).
 4. Docs in `internal/docs/<name>.go` — commented snippets per example; `go test ./internal/play` renders every editable snippet, so API drift fails CI. Mark examples `ReadOnly` (with a curated preview in `internal/server/play.go`) when they need forms or handler state.
 
+## Testing
+
+Three tiers keep regressions hard to introduce:
+
+| Tier | Command | What it guards |
+|---|---|---|
+| **Unit + golden** | `make test` | `internal/play` evaluator; every docs snippet parses/evaluates/renders (`golden_test.go`) |
+| **Prop matrix** | `make test` | every optional prop, variant, size, disabled state, class-merge and attrs-passthrough of ~30 components, asserted against emitted markup via `play.Render` (`internal/play/matrix_test.go`, ~75 cases) |
+| **Browser (e2e)** | `make test-e2e` | real htmx swaps, popovers, keyboard, cookies, and per-viewport responsiveness with playwright-go (`e2e/`, ~50 tests) |
+
+`make test` is fast and browser-free (the e2e package is behind a `//go:build e2e` tag). `make test-e2e` self-bootstraps the chromium driver on first run (~150 MB; run `make install-e2e` once to pre-fetch, e.g. in CI).
+
+**Why the gallery stays clean:** prop/variant coverage lives in the matrix tier (markup assertions, not a browser). Browser tests that need a non-gallery configuration *mount it through the playground* — fill an example's Code textarea and Run — so the docs never grow test-only examples. See `e2e/harness_test.go` `runSnippet`.
+
+Browser tests avoid flakiness by principle: no sleeps (auto-waiting assertions only), `ReducedMotion` contexts, timed behavior (toast auto-dismiss) tested at 1s via a mounted snippet, and htmx `from:body` keyboard handlers driven through bounded retry helpers (`escapeToClose`) that mirror real use.
+
 ## Make targets
 
-`vendor` (re-download pinned htmx) · `generate` (templ) · `build` · `run` · `dev` (watch + live-reload proxy on :7331) · `clean`
+`vendor` (re-download pinned htmx) · `generate` (templ) · `build` · `run` · `dev` (watch + live-reload proxy on :7331) · `test` (fast) · `install-e2e` · `test-e2e` · `clean`
