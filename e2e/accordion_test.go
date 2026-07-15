@@ -19,15 +19,15 @@ func TestAccordionTogglesViaServerState(t *testing.T) {
 	openComponent(t, pg, "accordion")
 
 	item := accordionItem(pg, "Is the open state on the server?")
-	must(t, expect.Locator(item).Not().ToHaveClass("accordion__item accordion__item--open"))
+	must(t, expect.Locator(item).Not().ToHaveClass(hasClass("accordion__item--open")))
 
 	hxClick(t, pg, item.GetByRole("button", playwright.LocatorGetByRoleOptions{Name: "Is the open state on the server?"}))
-	must(t, expect.Locator(item).ToHaveClass("accordion__item accordion__item--open"))
+	must(t, expect.Locator(item).ToHaveClass(hasClass("accordion__item--open")))
 	must(t, expect.Locator(item.Locator(".accordion__content")).ToBeVisible())
 
 	// Toggling again closes it.
 	hxClick(t, pg, item.GetByRole("button", playwright.LocatorGetByRoleOptions{Name: "Is the open state on the server?"}))
-	must(t, expect.Locator(item).Not().ToHaveClass("accordion__item accordion__item--open"))
+	must(t, expect.Locator(item).Not().ToHaveClass(hasClass("accordion__item--open")))
 }
 
 func TestAccordionMultipleOpen(t *testing.T) {

@@ -57,6 +57,6 @@ func TestToastVariantIcons(t *testing.T) {
 	preview := runSnippet(t, pg, "toast/static",
 		`@components.Toast(components.ToastProps{Variant: components.ToastDestructive, Title: "warn", DurationSec: 60})`)
 	toast := preview.Locator(".toast")
-	must(t, expect.Locator(toast).ToHaveClass("toast toast--destructive"))
+	must(t, expect.Locator(toast).ToHaveClass(hasClass("toast--destructive")))
 	must(t, expect.Locator(toast.Locator(".toast__icon svg")).ToHaveCount(1))
 }

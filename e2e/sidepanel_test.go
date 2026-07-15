@@ -16,7 +16,7 @@ func TestSidePanelOpensRight(t *testing.T) {
 	panel := pg.Locator("#panel-root .side-panel__panel")
 	must(t, expect.Locator(panel).ToBeVisible())
 	must(t, expect.Locator(panel).ToContainText("Notification settings"))
-	must(t, expect.Locator(panel).Not().ToHaveClass("side-panel__panel side-panel__panel--left"))
+	must(t, expect.Locator(panel).Not().ToHaveClass(hasClass("side-panel__panel--left")))
 
 	// Close button empties the slot.
 	hxClick(t, pg, panel.GetByRole("button", playwright.LocatorGetByRoleOptions{Name: "Close"}))
@@ -30,7 +30,7 @@ func TestSidePanelOpensLeft(t *testing.T) {
 
 	panel := pg.Locator("#panel-root .side-panel__panel")
 	must(t, expect.Locator(panel).ToBeVisible())
-	must(t, expect.Locator(panel).ToHaveClass("side-panel__panel side-panel__panel--left"))
+	must(t, expect.Locator(panel).ToHaveClass(hasClass("side-panel__panel--left")))
 }
 
 func TestSidePanelEscapeCloses(t *testing.T) {

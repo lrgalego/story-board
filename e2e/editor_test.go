@@ -10,8 +10,12 @@ import (
 
 // The editor's persistence is package-global server state (in-memory), so
 // these tests are self-contained: each writes its own sentinel, asserts
-// on that, and never depends on the default content. They run in source
-// order within this file.
+// only on that, and never depends on the default content — they pass in
+// any order.
+//
+// Do NOT add t.Parallel() to this file (or to the suite without excluding
+// it): these are the only tests that mutate shared server state, and two
+// running concurrently would clobber each other's sentinels.
 
 func TestEditorSavesOnBlur(t *testing.T) {
 	pg := desktop(t)

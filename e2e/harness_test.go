@@ -18,6 +18,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -25,6 +26,14 @@ import (
 
 	"story-board/internal/server"
 )
+
+// hasClass builds a word-boundary regex for ToHaveClass: playwright's
+// string form matches the ENTIRE class attribute, which breaks the
+// moment a component gains an unrelated class. Always assert presence
+// of the one class under test instead.
+func hasClass(name string) *regexp.Regexp {
+	return regexp.MustCompile(`(^|\s)` + regexp.QuoteMeta(name) + `(\s|$)`)
+}
 
 const (
 	desktopW, desktopH = 1280, 800
@@ -49,7 +58,9 @@ func TestMain(m *testing.M) {
 	if os.Getenv("PLAYWRIGHT_DOWNLOAD_HOST") == "" {
 		os.Setenv("PLAYWRIGHT_DOWNLOAD_HOST", "https://cdn.playwright.dev/dbazure/download/playwright")
 	}
-	// Idempotent: no-op when the driver and chromium are cached.
+	// Idempotent: no-op when the driver and chromium are cached. This
+	// fetches BOTH the headless shell (default runs) and full Chromium,
+	// which HEADFUL=1 debugging needs — verified working with both.
 	if err := playwright.Install(&playwright.RunOptions{Browsers: []string{"chromium"}}); err != nil {
 		log.Fatalf("playwright install: %v", err)
 	}
@@ -152,6 +163,12 @@ func pgID(exampleID string) string {
 // before htmx finishes processing can dispatch the click on a detached
 // node, which htmx silently drops — always settle between dependent
 // htmx interactions.
+//
+// LIMITATION: this only sees requests that have already started. For
+// DEBOUNCED triggers (the sidebar filter's "input changed delay:150ms",
+// the editor's "input delay:1500ms") settle returns during the debounce
+// window, before any request exists — assert on the swapped OUTCOME
+// (auto-waiting expect on the resulting DOM) instead of settling.
 func settle(t *testing.T, pg playwright.Page) {
 	t.Helper()
 	_, err := pg.WaitForFunction(`() => !document.querySelector('.htmx-request')`, nil)
