@@ -23,12 +23,14 @@ templ Board(class string, attrs templ.Attributes) {
 }
 
 type BoardColumnProps struct {
-	ID        string // required: pairs the collapse checkbox and label
-	Title     string
-	Count     int  // header count badge; hidden when 0
-	Collapsed bool // mobile initial state; zero value = open
-	Class     string
-	Attrs     templ.Attributes
+	ID            string // required: pairs the collapse checkbox and label
+	Title         string
+	Count         int          // header count badge; hidden when 0
+	Status        string       // optional status badge in the header
+	StatusVariant BadgeVariant // variant for the status badge
+	Open          bool         // mobile initial state; zero value = COLLAPSED
+	Class         string
+	Attrs         templ.Attributes
 }
 
 templ BoardColumn(p BoardColumnProps) {
@@ -37,7 +39,7 @@ templ BoardColumn(p BoardColumnProps) {
 			type="checkbox"
 			id={ p.ID + "-toggle" }
 			class="board__toggle"
-			checked?={ !p.Collapsed }
+			checked?={ p.Open }
 			aria-hidden="true"
 			tabindex="-1"
 		/>
@@ -46,6 +48,11 @@ templ BoardColumn(p BoardColumnProps) {
 				<span class="board__column-title">{ p.Title }</span>
 				if p.Count > 0 {
 					<span class="board__column-count">{ fmt.Sprint(p.Count) }</span>
+				}
+				if p.Status != "" {
+					@Badge(p.StatusVariant, nil) {
+						{ p.Status }
+					}
 				}
 				<span class="board__column-chevron" aria-hidden="true">
 					@IconChevronDown()

@@ -49,12 +49,22 @@
   line-height: 1.5;
 }
 
+/* Optional status badge sits at the end of the header, before the
+   mobile chevron. */
+.board__column-label > .badge {
+  margin-left: auto;
+}
+
 .board__column-chevron {
   display: inline-flex;
   margin-left: auto;
   color: var(--muted-foreground);
   font-size: 0.9em;
   transition: rotate 0.2s ease;
+}
+
+.board__column-label > .badge ~ .board__column-chevron {
+  margin-left: 0;
 }
 
 .board__column-body {
